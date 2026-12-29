@@ -17,7 +17,7 @@ Feito com HTML, CSS e JavaScript puros. O [leitor e gerador de QR](src/vendor/qr
 
 ## Instalação e uso offline
 
-Escolha **Instalar Roque** no início. No iPhone ou iPad, abra o Safari e toque em **Compartilhar → Adicionar à Tela de Início**. Depois da primeira carga completa, o jogo, a página [Sobre](https://luisclicio.github.io/roque-game/#sobre) e o treino abrem sem internet. Para jogar a dois, os aparelhos ainda precisam se comunicar. Feche todas as abas e janelas do Roque para aplicar uma atualização pendente.
+Escolha **Instalar** no início. Toque em **Instalar Roque** e confirme no sistema. Se a instalação direta estiver indisponível, siga a instrução do seu aparelho. Depois da primeira carga completa, o jogo, a página [Sobre](https://luisclicio.github.io/roque-game/#sobre) e o treino abrem sem internet. Para jogar a dois, os aparelhos ainda precisam se comunicar. Feche todas as abas e janelas do Roque para aplicar uma atualização pendente.
 
 ## Aprender a jogar
 
@@ -30,28 +30,32 @@ Comece com qualquer peão branco. Depois, descubra por que ele anda para a frent
 
 | Início | Guia do cavalo | Captura |
 |---|---|---|
-| ![As quatro opções de início](docs/screenshots/home.png) | ![Oito casas que o cavalo pode alcançar](docs/screenshots/pieces.png) | ![Peão com opções de avanço e captura](docs/screenshots/capture.png) |
+| ![Opções de partida e treino](docs/screenshots/home.png) | ![Oito casas que o cavalo pode alcançar](docs/screenshots/pieces.png) | ![Peão com opções de avanço e captura](docs/screenshots/capture.png) |
 
 ## Jogar contra o computador
 
-Escolha [**Jogar contra o computador**](docs/screenshots/solo.png), configure o guia e escolha sua cor. O computador responde aos seus lances até a partida terminar, inclusive offline. **Jogar novamente** inverte as cores.
+Escolha [**Contra o computador**](docs/screenshots/solo.png), escolha sua cor, a dificuldade e o modo guiado. Toque em **Começar partida**. O computador responde aos seus lances até a partida terminar, inclusive offline. **Jogar novamente** inverte as cores.
+
+Em **Opções da partida**, escolha **Salvar e sair** para continuar depois. **Minhas partidas** permite rever os lances das últimas 30 partidas concluídas. O navegador guarda as preferências, uma partida solo e o histórico neste aparelho. Os links de conexão ficam fora do histórico.
 
 ## Jogar a dois
+
+Comece em **Jogar com alguém**.
 
 O jogo começa no modo local. Se estiverem em redes diferentes, ative **Jogar pela internet** ao criar a partida. Quem receber o convite precisa escolher **Aceitar e ativar internet**. Cada navegador consulta o [STUN da Cloudflare](https://developers.cloudflare.com/realtime/turn/) apenas ao criar ou aceitar uma partida pela internet. A Cloudflare verá seu IP público e a outra pessoa também poderá vê-lo. Algumas redes bloqueiam a conexão direta. O Roque não usa retransmissão por TURN. Ao voltar ao início, a opção fica desligada novamente.
 
 ### Aparelhos próximos
 
-1. Abram o Roque nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Criar convite → Mostrar QR Code**.
-2. Quem joga de pretas escolhe **Entrar com convite → Ler QR Code**, lê o convite e aceita. Depois, toca em **Mostrar QR Code** para exibir a resposta.
+1. Abram o Roque nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Criar convite**.
+2. Quem joga de pretas escolhe **Entrar com convite → Ler QR Code**, lê o convite e aceita. A resposta aparece automaticamente.
 3. Na aba original, quem criou a partida toca em **Ler resposta** e aponta a câmera para o segundo código.
 
 A câmera precisa de HTTPS ou localhost e de permissão. O Roque lê as imagens no próprio aparelho e desliga a câmera ao fechar o leitor. Mostre os códigos apenas à outra pessoa.
 
 ### Por link
 
-1. Abram o mesmo site nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Criar convite**, copia o convite e envia para a outra pessoa. Mantenha essa aba aberta.
-2. Quem joga de pretas abre o link e escolhe **Aceitar convite**. Também pode colar o link em **Entrar com convite**. Depois, usa **Copiar resposta** e devolve o link inteiro.
+1. Abram o mesmo site nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Criar convite → Usar link**, copia o convite e envia para a outra pessoa. Mantenha essa aba aberta.
+2. Quem joga de pretas abre o link e escolhe **Aceitar convite**. Também pode colar o link em **Entrar com convite**. Depois, usa **Usar link → Copiar resposta** e devolve o link inteiro.
 3. Na aba original, quem criou a partida escolhe **Já tenho a resposta**, cola o link recebido e toca em **Conectar**. Se o navegador bloquear a cópia, selecione o texto e copie manualmente.
 
 Durante uma queda breve, o jogo pausa por até 30 segundos e continua se o WebRTC recuperar a conexão. Fechar a aba ou perder o canal encerra a sessão. Se a conexão inicial pela rede local falhar, quem criou a partida pode escolher **Opções avançadas → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.

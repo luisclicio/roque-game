@@ -11,7 +11,7 @@ trap 'kill "$server" 2>/dev/null || true; browser close >/dev/null' EXIT
 sleep 1
 kill -0 "$server"
 shot() {
-  browser eval 'document.activeElement.blur(); window.scrollTo(0,0); document.querySelector("aside").scrollTop=0' >/dev/null
+  browser eval 'document.activeElement.blur(); window.scrollTo(0,0); document.querySelector("aside")?.scrollTo(0,0)' >/dev/null
   browser wait 680 >/dev/null
   browser screenshot "$PWD/docs/screenshots/$1.png"
 }
@@ -27,8 +27,8 @@ browser set viewport 390 900
 shot home
 action solo
 shot solo
-action home
-browser click '.utilities a'
+action back
+browser click '.utilities [data-action=about]'
 browser wait '.collection svg'
 browser screenshot --full "$PWD/docs/screenshots/about.png"
 browser click '.about nav a'
@@ -47,6 +47,7 @@ move e2 e4
 action reply
 shot opening
 browser open "$base/tests/simulated.html"
+action friends
 action create
 action host
 browser wait textarea
@@ -65,3 +66,6 @@ shot desktop
 browser set viewport 390 900
 opponent '{"type":"resign"}'
 shot victory
+# The install prompt uses the same invitation-free screenshots as the README.
+mkdir -p src/screenshots
+cp docs/screenshots/{desktop,match,opening}.png src/screenshots/

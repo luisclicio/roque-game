@@ -17,7 +17,7 @@ Roque runs on plain HTML, CSS and JavaScript. The static files include the [QR r
 
 ## Installation and offline play
 
-Choose **Instalar Roque** on the home screen. On iPhone or iPad, use Safari’s Share menu and select **Add to Home Screen**. After the first complete load, you can open the game, [About](https://luisclicio.github.io/roque-game/#sobre) and practice without internet. A match still requires a connection between devices. Close all Roque tabs and windows to let a pending update take effect.
+Choose **Instalar** on the home screen. Select **Instalar Roque** and confirm the system prompt. If direct installation is unavailable, follow the short instruction for your device. After the first complete load, you can open the game, [About](https://luisclicio.github.io/roque-game/#sobre) and practice without internet. A match still requires a connection between devices. Close all Roque tabs and windows to let a pending update take effect.
 
 ## Learn to play
 
@@ -30,28 +30,32 @@ Choose **Aprender a jogar**. Try moving any white pawn, then learn how a pawn ca
 
 | Home | Knight guide | Pawn capture |
 |---|---|---|
-| ![Home with the four ways to start](docs/screenshots/home.png) | ![The eight squares a knight can reach](docs/screenshots/pieces.png) | ![A pawn can advance or capture diagonally](docs/screenshots/capture.png) |
+| ![Home with play and practice options](docs/screenshots/home.png) | ![The eight squares a knight can reach](docs/screenshots/pieces.png) | ![A pawn can advance or capture diagonally](docs/screenshots/capture.png) |
 
 ## Play the computer
 
-Choose [**Jogar contra o computador**](docs/screenshots/solo.png), set guidance and pick your color. The computer responds to your moves until the game ends, even offline. **Jogar novamente** swaps colors.
+Choose [**Contra o computador**](docs/screenshots/solo.png), pick a color and difficulty, set guidance and select **Começar partida**. The computer responds to your moves until the game ends, even offline. **Jogar novamente** swaps colors.
+
+Use **Opções da partida → Salvar e sair** to resume later. Open **Minhas partidas** to review the last 30 completed games. The browser stores preferences, one solo game and the game history locally. Connection links are excluded.
 
 ## Play together
+
+Start with **Jogar com alguém**.
 
 Local play is the default. For different networks, switch on **Jogar pela internet** before creating a game. The guest must choose **Aceitar e ativar internet**. Each browser contacts [Cloudflare STUN](https://developers.cloudflare.com/realtime/turn/) only when its player creates or accepts an online game. Cloudflare sees your public IP and your opponent may see it too. Some networks block direct connections. Roque has no TURN relay. Returning home switches internet play off.
 
 ### Nearby devices
 
-1. Open Roque on both devices. White chooses **Criar partida → Criar convite → Mostrar QR Code**.
-2. Black chooses **Entrar com convite → Ler QR Code**, scans the invitation and accepts it. Choose **Mostrar QR Code** to display the reply.
+1. Open Roque on both devices. White chooses **Criar partida → Criar convite**.
+2. Black chooses **Entrar com convite → Ler QR Code**, scans the invitation and accepts it. The reply appears automatically.
 3. White taps **Ler resposta** on the original invitation and scans the reply. Keep both tabs open.
 
 Camera access requires HTTPS or localhost and permission. Roque reads the frames on the device and stops the camera when the scanner closes. Share codes only with your opponent.
 
 ### By link
 
-1. Open the same site on both devices. White chooses **Criar partida → Criar convite**, copies the invitation and sends it privately. Keep the original tab open.
-2. Black opens the link and chooses **Aceitar convite**, or pastes it under **Entrar com convite**. Choose **Copiar resposta** and send the full reply back.
+1. Open the same site on both devices. White chooses **Criar partida → Criar convite → Usar link**, copies the invitation and sends it privately. Keep the original tab open.
+2. Black opens the link and chooses **Aceitar convite**, or pastes it under **Entrar com convite**. Choose **Usar link → Copiar resposta** and send the full reply back.
 3. In the original tab, White selects **Já tenho a resposta**, pastes the reply and chooses **Conectar**. If copying is unavailable, select and copy the text manually.
 
 During a brief interruption, the board pauses for up to 30 seconds and resumes if WebRTC recovers. Closing a tab or losing the channel ends the session. If local setup fails, the host can choose **Opções avançadas → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.

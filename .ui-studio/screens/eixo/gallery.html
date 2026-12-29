@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roque · Telas do Eixo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f8fafa;background:#101619;font:14px system-ui}
+body,nav,section{min-width:0}
+body{display:grid;grid-template-columns:290px 1fr}
+nav{background:#192127;padding:20px 16px;height:100dvh;border-right:1px solid #354149;display:flex;flex-direction:column;gap:16px}
+header,footer,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}
+h1{font-size:21px;margin:0}
+a,button,input,select{font:inherit;color:inherit;cursor:pointer}
+input,select,button{border:1px solid #42515a;border-radius:9px;padding:10px;background:#192127;min-height:40px}
+input,select{width:100%;cursor:auto}
+button[aria-pressed=true],button:hover{border-color:#c1fa60;color:#c1fa60}
+a{color:#c1fa60;text-decoration:none}
+small,summary,footer{color:#afbcc6}
+summary{padding:12px 4px;cursor:pointer;font-weight:650}
+#list{overflow:auto}
+#list a{padding:9px;border-radius:7px;display:block;color:inherit}
+#list a:hover,#list [aria-current]{background:#354149}
+#list [aria-current]{color:#c1fa60}
+section{padding:18px 3%;display:flex;flex-direction:column;gap:16px;align-items:center;height:100dvh;overflow:auto}
+.tools,footer{width:100%}
+.tools b{margin-right:auto}
+#screen{flex:none;position:relative;max-width:100%;margin:auto;box-shadow:0 2px 20px #0002}
+img{width:100%;display:block}
+#screen a{position:absolute;border-radius:8px}
+#screen a:is(:hover,:focus-visible),.marked a{background:#c1fa6020;outline:2px solid #c1fa60}
+footer{justify-content:center}
+footer span{min-width:85px;text-align:center}
+@media(max-width:780px){
+body{display:block}
+nav{height:auto;border:0;gap:8px;padding:10px 12px}
+#list{max-height:23dvh}
+section{height:auto;padding:10px 0 24px}
+.tools{padding:0 12px}
+.tools b{width:100%}
+.tools button{font-size:13px}
+}
+</style>
+<nav><header><h1>Roque · Eixo</h1><a href="eixo.html">Jogar ↗</a></header>
+<input type="search" id="search" placeholder="Buscar tela ou ação" aria-label="Buscar tela ou ação">
+<div id="list"></div></nav>
+<section>
+<div class="tools"><b id="caption" aria-live="polite"></b><button id="wide">Mesa</button><button id="narrow">Celular</button><button id="marks" aria-pressed="false">Mostrar áreas clicáveis</button></div>
+<div id="screen"></div>
+<footer><button id="prev">← Anterior</button><span id="count"></span><button id="next">Próxima →</button></footer>
+</section>
+<script>
+const frames=/*FRAMES*/
+const $=id=>document.getElementById(id)
+const keys=Object.keys(frames).filter(k=>!k.startsWith("phone-"))
+const clean=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+let current,phone,trail=[]
+function navigate(key,remember=true){
+  if(remember&&key!==current)trail.push(current)
+  location.hash=(phone?'phone-':'')+key
+}
+function buildList(){
+ const groups=new Map()
+ const query=clean($('search').value.trim())
+ for(const k of keys){
+  const f=frames[k]
+  if(!clean([k,f.title,f.body,f.group,f.progress,...f.actions].join(" ")).includes(query))continue
+  if(!groups.has(f.group))groups.set(f.group,[])
+  groups.get(f.group).push(k)
+ }
+ $('list').innerHTML=''
+ for(const [group,items] of groups){
+  const details=document.createElement('details')
+  details.open=!!query||items.includes(current)&&innerWidth>780
+  const summary=document.createElement('summary')
+  summary.textContent=group+' · '+items.length
+  details.append(summary)
+  for(const k of items){
+   const a=document.createElement('a')
+   const f=frames[k]
+   a.href='#'+(phone?'phone-':'')+k
+   a.textContent=f.title
+   const sub=document.createElement('small')
+   sub.style.display='block'
+   sub.textContent=(f.progress?f.progress+' · ':'')+k
+   a.append(sub)
+   if(k===current)a.setAttribute('aria-current','page')
+   a.onclick=e=>{e.preventDefault();$('search').value='';navigate(k);if(innerWidth<=780)details.open=false}
+   details.append(a)
+  }
+  $('list').append(details)
+ }
+ if(!groups.size)$('list').textContent='Nenhuma tela encontrada.'
+}
+function show(){
+ const hash=location.hash.slice(1)
+ const key=Object.hasOwn(frames,hash)?hash:(innerWidth<=780?'phone-home':'home')
+ phone=key.startsWith('phone-')
+ current=key.replace(/^phone-/,'')
+ const f=frames[key],index=keys.indexOf(current)
+ document.title='Eixo · '+f.title
+ $('caption').textContent=f.group+' / '+f.title
+ $('count').textContent=(index+1)+' de '+keys.length
+ $('wide').setAttribute('aria-pressed',!phone)
+ $('narrow').setAttribute('aria-pressed',phone)
+ const area=$('screen')
+ area.style.width=f.width+'px'
+ const img=new Image()
+ img.src=f.image;img.alt=[f.title,f.body,...f.actions].join('. ')
+ img.style.aspectRatio=f.width+'/'+f.height
+ area.replaceChildren(img)
+ for(const [dest,label,x,y,w,h] of f.links){
+  const a=document.createElement('a')
+  a.href=dest==='back'?'#home':'#'+dest
+  a.title=label;a.setAttribute('aria-label',label)
+  Object.assign(a.style,{left:x/f.width*100+'%',top:y/f.height*100+'%',width:w/f.width*100+'%',height:h/f.height*100+'%'})
+  a.onclick=e=>{e.preventDefault();if(dest==='back')navigate(trail.pop()||'home',false);else navigate(dest.replace(/^phone-/,''))}
+  area.append(a)
+ }
+ $('prev').onclick=()=>navigate(keys[(index+keys.length-1)%keys.length])
+ $('next').onclick=()=>navigate(keys[(index+1)%keys.length])
+ buildList()
+ const active=$('list').querySelector('[aria-current]')
+ if(active&&innerWidth>780)$('list').scrollTop+=active.getBoundingClientRect().top-$('list').getBoundingClientRect().top-80
+ document.querySelector('section').scrollTop=0
+ scrollTo(0,0)
+}
+$('search').oninput=buildList
+$('wide').onclick=()=>location.hash=current
+$('narrow').onclick=()=>location.hash='phone-'+current
+$('marks').onclick=()=>$('marks').setAttribute('aria-pressed',$('screen').classList.toggle('marked'))
+window.onhashchange=show
+show()
+</script>
+</html>

@@ -16,7 +16,7 @@ In LAN mode the host may supply their own private IPv4 address if local mDNS loo
 
 The ordered channel carries a rematch request from each player for the same completed round. Two requests, including simultaneous requests, start a fresh game with colors reversed. A decline closes negotiation for that round. The host chooses guidance for both players. Invitations and answers must agree on the boolean `guided` field. Rematches retain this rule.
 
-`ComputerMatch` runs locally with the same game rules. The computer evaluates each legal move and the strongest immediate reply. The controller cancels pending replies on exit or resignation.
+`ComputerMatch` runs locally with the same game rules. Advanced play evaluates each legal move and the strongest immediate reply. The other three levels occasionally choose a random legal move (75%, 30% and 10% from beginner to intermediate). The controller cancels pending replies on exit or resignation.
 
 ### QR codes and recovery
 
@@ -67,4 +67,9 @@ If the browser cannot gather any local ICE candidates, the direct test stops at 
 
 Run `bun run test:offline` to check the service worker with the server stopped. Local HTTP development only enables registration with `?pwa`. Production uses HTTPS. Update the inventory in `src/sw.js` whenever a runtime file changes path. Pages stamps the cache version with the commit SHA. New workers wait for existing tabs to close so they never force a reload during a match. The cache stores static files only.
 
-The two 1200 × 630 social preview images are served to link crawlers and excluded from offline storage. Sharing from About always uses the game root without query parameters or invitation fragments.
+Run `bash scripts/cards.sh` from the project root to refresh the social previews using Bun and agent-browser. The two 1200 × 630 social preview images are served to link crawlers and excluded from offline storage. Sharing from About always uses the game root without query parameters or invitation fragments.
+
+
+## Local game records
+
+`src/records.js` stores one unfinished solo game, the last 30 completed games and device preferences under `roque.v1`. Only move coordinates and promotion choices are needed to replay a game. The rules engine rebuilds positions and notation on demand. Starting a new solo game replaces the previous save. Network sessions cannot be resumed from the archive.

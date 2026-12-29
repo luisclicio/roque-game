@@ -15,158 +15,166 @@
     {
       "name": "Mesa",
       "slug": "play",
-      "module": "screens.game"
+      "module": "screens.eixo.desktop"
     },
     {
       "name": "Celular",
       "slug": "phone-play",
-      "module": "screens.mobile"
+      "module": "screens.eixo.mobile"
     }
   ],
   "flows": [
     {
-      "name": "Mesa · Criar",
+      "name": "Mesa · Início",
       "start": "home"
     },
     {
+      "name": "Mesa · Partida salva",
+      "start": "saved"
+    },
+    {
+      "name": "Mesa · Jogar com alguém",
+      "start": "friends"
+    },
+    {
+      "name": "Mesa · Solo",
+      "start": "solo"
+    },
+    {
       "name": "Mesa · Receber convite",
-      "start": "join"
+      "start": "reading"
     },
     {
-      "name": "Celular · Criar",
-      "start": "phone-home"
-    },
-    {
-      "name": "Celular · Receber convite",
-      "start": "phone-join"
-    },
-    {
-      "name": "Mesa · Partida",
-      "start": "match"
-    },
-    {
-      "name": "Mesa · Xeque",
-      "start": "check"
-    },
-    {
-      "name": "Mesa · Promoção",
-      "start": "promote"
-    },
-    {
-      "name": "Mesa · Mate",
-      "start": "mate"
-    },
-    {
-      "name": "Mesa · Empate",
-      "start": "draw"
-    },
-    {
-      "name": "Mesa · Desconexão",
-      "start": "lost"
-    },
-    {
-      "name": "Mesa · Erro",
-      "start": "error"
-    },
-    {
-      "name": "Celular · Partida",
-      "start": "phone-match"
-    },
-    {
-      "name": "Celular · Xeque",
-      "start": "phone-check"
-    },
-    {
-      "name": "Celular · Promoção",
-      "start": "phone-promote"
-    },
-    {
-      "name": "Celular · Mate",
-      "start": "phone-mate"
-    },
-    {
-      "name": "Celular · Empate",
-      "start": "phone-draw"
-    },
-    {
-      "name": "Celular · Desconexão",
-      "start": "phone-lost"
-    },
-    {
-      "name": "Celular · Erro",
-      "start": "phone-error"
-    },
-    {
-      "name": "Mesa · Derrota",
-      "start": "defeat"
-    },
-    {
-      "name": "Mesa · Convite inválido",
-      "start": "invalid"
-    },
-    {
-      "name": "Celular · Derrota",
-      "start": "phone-defeat"
-    },
-    {
-      "name": "Celular · Convite inválido",
-      "start": "phone-invalid"
-    },
-    {
-      "name": "Mesa · Aprender",
-      "start": "learn"
-    },
-    {
-      "name": "Mesa · Peças",
-      "start": "guide"
-    },
-    {
-      "name": "Celular · Aprender",
-      "start": "phone-learn"
-    },
-    {
-      "name": "Celular · Peças",
-      "start": "phone-guide"
-    },
-    {
-      "name": "Mesa · Abertura",
-      "start": "opening"
-    },
-    {
-      "name": "Celular · Abertura",
-      "start": "phone-opening"
-    },
-    {
-      "name": "Mesa · Convite pela internet",
-      "start": "online-join"
-    },
-    {
-      "name": "Celular · Convite pela internet",
-      "start": "phone-online-join"
-    },
-    {
-      "name": "Mesa · Diagnóstico",
-      "start": "failed"
+      "name": "Mesa · Rede manual",
+      "start": "advanced"
     },
     {
       "name": "Mesa · Reconexão",
       "start": "recover"
     },
     {
-      "name": "Celular · Diagnóstico",
-      "start": "phone-failed"
+      "name": "Mesa · Partida",
+      "start": "play"
+    },
+    {
+      "name": "Mesa · Lances especiais",
+      "start": "special"
+    },
+    {
+      "name": "Mesa · Resultado",
+      "start": "result"
+    },
+    {
+      "name": "Mesa · Revanche",
+      "start": "rematch-received"
+    },
+    {
+      "name": "Mesa · Histórico",
+      "start": "history"
+    },
+    {
+      "name": "Mesa · Treino",
+      "start": "learn"
+    },
+    {
+      "name": "Mesa · Peças",
+      "start": "piece-1"
+    },
+    {
+      "name": "Mesa · Abertura",
+      "start": "opening-1"
+    },
+    {
+      "name": "Mesa · Preferências",
+      "start": "settings"
+    },
+    {
+      "name": "Mesa · Instalação",
+      "start": "install"
+    },
+    {
+      "name": "Mesa · Instalação manual",
+      "start": "manual-install"
+    },
+    {
+      "name": "Mesa · Sobre",
+      "start": "about"
+    },
+    {
+      "name": "Celular · Início",
+      "start": "phone-home"
+    },
+    {
+      "name": "Celular · Partida salva",
+      "start": "phone-saved"
+    },
+    {
+      "name": "Celular · Jogar com alguém",
+      "start": "phone-friends"
+    },
+    {
+      "name": "Celular · Solo",
+      "start": "phone-solo"
+    },
+    {
+      "name": "Celular · Receber convite",
+      "start": "phone-reading"
+    },
+    {
+      "name": "Celular · Rede manual",
+      "start": "phone-advanced"
     },
     {
       "name": "Celular · Reconexão",
       "start": "phone-recover"
     },
     {
-      "name": "Mesa · Revanche",
-      "start": "rematch"
+      "name": "Celular · Partida",
+      "start": "phone-play"
+    },
+    {
+      "name": "Celular · Lances especiais",
+      "start": "phone-special"
+    },
+    {
+      "name": "Celular · Resultado",
+      "start": "phone-result"
     },
     {
       "name": "Celular · Revanche",
-      "start": "phone-rematch"
+      "start": "phone-rematch-received"
+    },
+    {
+      "name": "Celular · Histórico",
+      "start": "phone-history"
+    },
+    {
+      "name": "Celular · Treino",
+      "start": "phone-learn"
+    },
+    {
+      "name": "Celular · Peças",
+      "start": "phone-piece-1"
+    },
+    {
+      "name": "Celular · Abertura",
+      "start": "phone-opening-1"
+    },
+    {
+      "name": "Celular · Preferências",
+      "start": "phone-settings"
+    },
+    {
+      "name": "Celular · Instalação",
+      "start": "phone-install"
+    },
+    {
+      "name": "Celular · Instalação manual",
+      "start": "phone-manual-install"
+    },
+    {
+      "name": "Celular · Sobre",
+      "start": "phone-about"
     }
   ]
 }

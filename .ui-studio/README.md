@@ -1,47 +1,44 @@
 # Roque · Eixo
 
-Prévia de xadrez para duas pessoas na mesma rede ou pela internet. A direção escolhida usa grafite, casas monocromáticas, verde-lima para o lance e coral para xeque. Inter, CSS próprio e peças vetoriais originais. Sem relógio. Quem cria joga de brancas.
+[Explorar todas as telas](telas.html) · [Jogar na prévia](eixo.html) · [Ver a instalação](captures/install.png)
 
-Abra [a prévia local](eixo.html). O HTML é independente. Abaixo de 960 px os jogadores ficam nas bordas do tabuleiro, com histórico horizontal rolável. Em paisagem baixa a partir de 520 px o painel volta para o lado.
+## Como revisar
 
-## Páginas e navegação
+Abra `telas.html` a partir desta pasta. A galeria usa os PNGs locais de `previews/`. Pesquise pelo título, ação ou identificador e escolha **Mesa** ou **Celular**. A opção **Mostrar áreas clicáveis** revela as transições, inclusive nas casas do tabuleiro. Anterior e Próxima percorrem o catálogo. Os controles da própria prancha seguem o fluxo escolhido.
 
-00 Foundations tem uma prancha. Mesa e Celular têm 156 quadros cada, com prefixo phone- no celular. São 18 entradas por formato. A prévia HTML aceita o identificador depois de #.
+O [HTML jogável](eixo.html) é independente. Permite jogar contra o computador, treinar, revisar lances e simular a conexão e a negociação de revanche. As pranchas usam posições e escolhas representativas. O índice inclui situações que não precisam ocorrer durante uma partida comum.
 
-- [Sobre](eixo.html#about) apresenta as peças e os créditos. A prévia simula o compartilhamento e a [instalação](eixo.html#install).
-- [Internet](eixo.html#online) demonstra o interruptor de criação da partida e o aviso de IP. [Receber pela internet](eixo.html#online-join) exige confirmação. Após conectar, o protótipo reutiliza a partida local. O jogo mantém o indicador Internet até o fim da partida.
-- [Criar](eixo.html#home) → invite → reply → manual → connecting → play. Toque em e2 e e4. Após e5, toque em g1 e f3. Há também o exemplo e3.
-- [Convite QR](eixo.html#qr) e [resposta QR](eixo.html#qr-answer) mostram códigos de demonstração. A leitura é simulada. O jogo usa a câmera do aparelho mediante permissão.
-- [Falha de conexão](eixo.html#failed) dá acesso às opções avançadas. [Reconexão](eixo.html#recover) demonstra o retorno ao tabuleiro.
-- [IP deste aparelho](eixo.html#local-ip) demonstra o convite alternativo para o mesmo Wi-Fi. O protótipo usa um IP de exemplo. O jogo verifica o formato do IPv4 privado.
-- [Receber](eixo.html#join) → answer → waiting → black → turn. Toque em e7 e e5. A entrada manual pelo início passa por paste. Os campos manuais aceitam texto fictício. Deixe vazio para demonstrar erro de convite ou resposta.
-- [Partida](eixo.html#match) demonstra c1–g5. Desistir permite voltar ou encerrar. No arquivo de design, a confirmação usa uma posição fixa. O HTML mantém a posição corrente.
-- [Criar partida](eixo.html#create) define a ajuda para ambos. [Contra o computador](eixo.html#solo) permite jogar uma partida completa no HTML.
-- [Sem guia](eixo.html#free-play) oculta dicas e destinos. [Revanche](eixo.html#rematch) permite aceitar ou recusar a proposta. O protótipo simula a resposta do adversário.
-- [Xeque](eixo.html#check) permite selecionar o cavalo de b8 e tocar em c6 para bloquear o ataque. [Promoção](eixo.html#promote) apresenta as quatro opções.
-- [Vitória](eixo.html#mate), [derrota](eixo.html#defeat), [empate](eixo.html#draw), [perda de conexão](eixo.html#lost), [convite inválido](eixo.html#invalid) e [resposta inválida](eixo.html#error) são entradas independentes.
+| Grupo | Estados por formato | Pontos de entrada |
+|---|---:|---|
+| Início | 9 | [Início](telas.html#home), [continuar](telas.html#saved), [histórico vazio](telas.html#empty), [compartilhar](telas.html#share) |
+| Solo | 17 | [Cor e nível](telas.html#solo), [sorteio](telas.html#phone-draw-color), [sem guia](telas.html#solo-free) |
+| Convite e resposta | 44 | [Criar](telas.html#create), [revisar regras](telas.html#reading), [QR](telas.html#phone-invite), [permissão negada](telas.html#phone-denied-invite), [resposta](telas.html#answer) |
+| Rede e recuperação | 12 | [Sem rota](telas.html#no-route), [tempo esgotado](telas.html#timeout), [IPv4](telas.html#ip) |
+| Partida | 35 | [Seleção](telas.html#selected), [confirmar lance](telas.html#phone-confirm), [promoção](telas.html#promotion), [roque e captura de passagem](telas.html#special) |
+| Resultado e revisão | 56 | [Vitória](telas.html#win), [derrota](telas.html#loss), [empates](telas.html#draw-types), [revisão](telas.html#example) |
+| Partida em rede | 23 | [Reconexão](telas.html#recover), [pedido recebido](telas.html#phone-rematch-received), [pedido enviado](telas.html#rematch-sent), [cores invertidas](telas.html#rematch-start) |
+| Preferências | 9 | [Ajustes](telas.html#settings), [alto contraste](telas.html#settings-contrast), [vibração indisponível](telas.html#no-vibration) |
+| Instalação | 7 | [Instalar Roque](telas.html#phone-install), [confirmação](telas.html#native), [instalado](telas.html#installed), [instalação manual](telas.html#manual-install) |
+| Treino | 121 | [Exercícios](telas.html#choose-1), [peças](telas.html#piece-1), [por texto](telas.html#learn-text), [abertura](telas.html#opening-1), [conclusão](telas.html#opening-4-done) |
 
-As transições de conexão e resposta são temporizadas no HTML. Na prancha clique nos títulos de espera e conexão ou no indicador Aguarde após e4 e no início das pretas. Os exemplos de lances terminam em posições fixas. A prévia simula a cópia e a troca dos links. O jogo em src/index.html usa WebRTC e valida os lances. No mockup, as partidas de rede e os campos de convite são demonstrações. O treino HTML usa os mesmos componentes e regras do jogo. As pranchas ilustram os caminhos principais e não representam todas as combinações de ajuda, seleção ou teclado.
+## Geração e verificação
 
-## References
+Execute `bun run mockups` com Bun, Python 3 e o backend de design configurado. Depois execute `python3 .ui-studio/screens/eixo/verify.py`. A verificação percorre as 38 entradas, compara ações entre os dois formatos e confere dimensões, arquivos e destinos das áreas clicáveis.
 
-| Tela | Produto | Padrão usado |
+- `screens/eixo/flows.py` descreve o grafo de telas e `positions.js` extrai os exercícios, soluções e peças do motor do Roque.
+- `desktop.py` e `mobile.py` desenham as 333 telas em cada formato. A página de fundamentos completa as 667 pranchas.
+- `gallery.py` combina os destinos e as coordenadas do arquivo de design com `gallery.html`. O HTML não precisa de servidor.
+- `preview.js`, `preview.css` e `icons.json` formam a prévia jogável. Para regenerar o HTML sem atualizar os PNGs, execute `bash .ui-studio/build.sh --no-render`.
+
+As escolhas de simulação permitem testar sucesso, cancelamento e falha. A prévia não acessa câmera, rede, instalação real ou área de transferência. As confirmações nativas são ilustrativas. Histórico e preferências duram enquanto a aba permanece aberta. As telas mostram os tipos de interação e não todas as combinações entre opções ou posições possíveis do xadrez.
+
+## Referências e inventário
+
+| Área e fonte | Pranchas para mesa e celular | Objetivo e referências |
 |---|---|---|
-| Convite | [Chess.org](https://chess.org/) | Criação junto ao tabuleiro |
-| Convite | [Lichess](https://lichess.org/) | Entrada por link entre amigos |
-| Convite | [Chess.com](https://www.chess.com/play/online) | Desafio direto |
-| Partida | Chess.org | Painel lateral fora das casas |
-| Partida | Lichess | Coordenadas internas e último lance marcado |
-| Partida | Chess.com | Identificação dos jogadores junto ao tabuleiro |
+| Início e criação · src/app.js | home, friends, create, join, invite, waiting, error | Separar intenção de método de conexão. [Lichess](https://lichess.org/) agrupa ações por adversário, [Chess.com](https://www.chess.com/play) dá prioridade ao jogo e [Chess.org](https://chess.org/) mantém o tabuleiro à vista. |
+| Solo e treino · src/computer-match.js, src/training/controller.js | solo, learn | Ajudar iniciantes a escolher uma experiência. [ChessKid](https://www.chesskid.com/) usa linguagem simples, [Lichess Learn](https://lichess.org/learn) separa movimentos e [Chess.com](https://www.chess.com/play) destaca o adversário. |
+| Partida, preferências e resultado · src/ui/match-view.js | play, moves, settings, resign, result, review, history | Consultar o último lance e revisar a partida. [Lichess](https://lichess.org/analysis) aproxima controles do tabuleiro, [Chess.com](https://www.chess.com/analysis) agrupa lances por turno e [Chess.org](https://chess.org/) separa o painel da posição. |
+| Sobre · src/about.js | about | Manter o retorno do Zás, a apresentação direta do Chess.org e a ajuda separada do Lichess. |
 
-## Geração
-
-Na raiz, execute `./.ui-studio/build.sh` com Python 3, Bun e o executável de design configurado no ambiente. Use `--no-render` para gerar apenas a cena, os links e o HTML. Edite tokens.py, shell.py e screens/ (states.py para os fluxos, art.py para peças e template.html para o navegador). O arquivo practice.mjs exporta as posições do treino de src/training/. O build incorpora preview.js e src/styles.css ao HTML independente. As imagens em previews/ e eixo.html são geradas. Consulte build/unlinked.txt para destinos pendentes.
-
-## Primeira partida
-
-O [treino opcional](eixo.html#learn) inclui dez exercícios e uma [partida guiada](eixo.html#opening). Abra o seletor de exercícios para trocar de posição. Há dicas, seleção por texto e navegação com as setas. O [guia](eixo.html#guide) mostra as seis peças. No treino interativo, Ver peças permite consultar o guia sem perder a posição.
-
-Na abertura guiada, avance e2–e4, g1–f3, f1–c4 e e1–g1. Entre os lances, use Ver resposta das pretas. Voltar uma jogada desfaz o turno inteiro. A sequência é programada e termina no roque. Para praticar com outra pessoa, abra o jogo.
-
-A geração contém 313 pranchas, 836 ligações e nenhum controle registrado sem destino. As cenas de treino no arquivo de design ilustram uma solução por exercício e dois avanços iniciais. Para experimentar alternativas, use o HTML.
+| Instalação · src/ui/install-guide.js | install, native, installed | Botão direto com descrição breve. A confirmação final é do sistema. |
