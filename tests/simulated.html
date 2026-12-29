@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roque · Test fixture</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <main></main>
+    <script type="module">
+      import { ChessApp } from "../src/app.js";
+      import { Invitation } from "../src/network/signaling.js";
+
+      // The shell driver relays packets between isolated browser sessions.
+      // Use a decimal string so payloads never become executable shell or JS syntax.
+      window.outbox = [];
+      function createPeer(url, events, online) {
+        const id = "a".repeat(32);
+        const link = (type) =>
+          Invitation.encode(
+            url,
+            id,
+            {
+              type,
+              sdp: "v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
+            },
+            online,
+          );
+        const send = (packet) =>
+          window.outbox.push(
+            Array.from(JSON.stringify(packet), (c) =>
+              String(c.charCodeAt(0)).padStart(3, "0"),
+            ).join(""),
+          );
+        window.receive = (digits) => {
+          const packet = JSON.parse(
+            digits
+              .match(/.../g)
+              .map((n) => String.fromCharCode(Number(n)))
+              .join(""),
+          );
+          if (packet.type === "open") events.open();
+          else events.message(packet);
+        };
+        return {
+          id,
+          host: () => link("offer"),
+          join: () => link("answer"),
+          connect() {
+            events.open();
+            send({ type: "open" });
+          },
+          send,
+          close() {},
+        };
+      }
+      new ChessApp(document.querySelector("main"), window, createPeer).start();
+    </script>
+  </body>
+</html>

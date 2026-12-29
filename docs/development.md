@@ -1,0 +1,46 @@
+# Developing Roque
+
+## Rules and networking
+
+Each browser validates legal moves against its own position. The game supports check, checkmate, stalemate, castling, promotion, en passant and resignation. Casual rules automatically draw on the third occurrence of a position, 50 moves per player without a capture or pawn move, or common insufficient-material endings. The material check covers bare kings, a single bishop or knight against a king, and only bishops on squares of the same color besides the kings. Arbitrary locked positions are not adjudicated.
+
+The invitation and answer carry WebRTC session descriptions in URL fragments. They may include connection information. Share only with the intended opponent. Local games use an empty ICE server list. For internet games, the host enables the switch and creates an offer. Guests must confirm before the app creates a peer, including for pasted offers. Both links carry a boolean `online` flag. Only the application configures the STUN endpoint (`stun:stun.cloudflare.com:3478`). No TURN relay or signaling backend is configured. Direct connectivity depends on browser and network settings. The app does not enforce a network boundary or verify player identity.
+
+## Code map
+
+| Location | Responsibility |
+| --- | --- |
+| `src/chess/position.js` | Move generation, attacks and position transitions. Index 0 is a8. Uppercase pieces are white. |
+| `src/chess/game.js` | Move validation, algebraic notation, history and results |
+| `src/network/signaling.js` | Versioned invitation and response links |
+| `src/network/peer.js` | WebRTC lifecycle, ICE gathering and ordered data channel |
+| `src/network/match.js` | Turn ownership and sequential move messages |
+| `src/app.js`, `src/play-controller.js` | Navigation, connection flow and player input |
+| `src/training/` | Exercise definitions, move evaluation and training navigation |
+| `src/ui/` | Board, SVG artwork, lessons and Portuguese views |
+| `.ui-studio/` | Design sources and prototypes, excluded from deployment |
+
+Keep network and browser dependencies out of the chess engine. When changing a rule, add a position test and check both player orientations for any visible change. Keep user-supplied values out of HTML templates.
+
+## Tests and formatting
+
+Use Bun 1.4.5 or newer for development.
+
+```sh
+bun install --frozen-lockfile
+bun test
+bun run check
+bun run format
+```
+
+Tests use `bun:test`. The engine suite checks move counts from the starting position and Kiwipete. DOM tests run two windows with a simulated transport. These tests do not establish a real WebRTC connection.
+
+For browser testing, install agent-browser and its browser runtime. The following command needs Bash, Bun and permission to bind local sockets.
+
+```sh
+bun run test:browser
+```
+
+The script starts a loopback server on port 8042 (override with `PORT`), checks five portrait and desktop widths plus a compact landscape viewport, completes the tutorial and connects two isolated browser sessions. It exercises invalid moves, resignation and cancellation, then starts a second game and verifies both sides of a checkmate. Also verify a desktop and phone on the intended Wi-Fi before release.
+
+If the browser cannot gather any local ICE candidates, the direct test stops at invitation creation and reports the connection error. To exercise the two-browser UI independently, run `bun run test:browser:simulated`. This explicitly selects `tests/simulated.html`, where the shell driver relays messages between browser sessions. It does not verify WebRTC. The production entry point never loads this fixture.

@@ -1,0 +1,258 @@
+import { test, expect, afterEach } from "bun:test";
+import { Window } from "happy-dom";
+import { ChessApp } from "../src/app.js";
+import { Invitation } from "../src/network/signaling.js";
+
+const base = "https://example.invalid/chess/";
+const id = "a".repeat(32);
+const signal = (type) =>
+  Invitation.encode(base, id, {
+    type,
+    sdp: "v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
+  });
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+function createPair() {
+  const clients = [];
+  function createPeer(url, events) {
+    const index = clients.length;
+    clients.push(events);
+    return {
+      id,
+      host: async () => signal("offer"),
+      join: async (offer) => {
+        expect(offer.id).toBe(id);
+        return signal("answer");
+      },
+      connect: async () => clients.forEach((c) => c.open()),
+      send: (data) =>
+        clients[1 - index].message(JSON.parse(JSON.stringify(data))),
+      close() {},
+    };
+  }
+  return { clients, createPeer };
+}
+
+const windows = [];
+afterEach(async () => {
+  for (const env of windows.splice(0)) await env.close();
+});
+function mount(url = base, createPeer) {
+  const env = new Window({ url });
+  windows.push(env);
+  const root = env.document.createElement("main");
+  env.document.body.append(root);
+  const app = new ChessApp(root, env, createPeer);
+  app.start();
+  const find = (selector) => root.querySelector(selector);
+  const click = (selector) => {
+    const element = find(selector);
+    expect(element, String(selector)).toBeTruthy();
+    element.click();
+  };
+  return {
+    app,
+    env,
+    root,
+    find,
+    action: (name) => click('[data-action="' + name + '"]'),
+    move: (...squares) =>
+      squares.forEach((name) => click('button[data-square="' + name + '"]')),
+  };
+}
+test("both training paths, all six diagrams, capture and checkmate", () => {
+  const ui = mount();
+  ui.action("learn");
+  ui.action("guide");
+  for (const [n, count] of [2, 14, 13, 8, 27, 8].entries()) {
+    if (n) ui.action("guide-" + n);
+    expect(ui.root.querySelectorAll(".target").length).toBe(count);
+  }
+  ui.action("learn");
+  ui.move("d2");
+  expect(ui.root.querySelectorAll(".target").length).toBe(2);
+  ui.move("e2", "e3");
+  expect(ui.root.textContent).toMatch(/uma casa/);
+  ui.action("home");
+  ui.action("learn");
+  ui.move("e2", "e4");
+  ui.action("task-1");
+  ui.move("e4", "d5");
+  ui.find("#exercise").value = "9";
+  ui.find("#exercise").dispatchEvent(
+    new ui.env.Event("change", { bubbles: true }),
+  );
+  ui.move("g6", "g7");
+  expect(ui.root.textContent).toMatch(/Xeque-mate!/);
+});
+test("two windows exchange an invitation, play, cancel and resign", async () => {
+  const { createPeer } = createPair();
+  const host = mount(base, createPeer);
+  host.action("host");
+  await tick();
+  const guest = mount(host.find("textarea").value, createPeer);
+  expect(guest.env.location.hash).toBe("");
+  guest.action("accept");
+  await tick();
+  host.action("answer");
+  host.find("textarea").value = "garbage";
+  host.action("connect");
+  expect(host.root.textContent).toMatch(/resposta completa/);
+  host.find("textarea").value = guest.find("textarea").value;
+  host.action("connect");
+  await tick();
+  expect(guest.find(".cell").dataset.square).toBe("h1");
+  expect(guest.find("button.cell")).toBe(null);
+  host.move("e2");
+  expect(host.root.querySelectorAll(".target").length).toBe(2);
+  host.move("e4");
+  guest.move("e7", "e5");
+  host.move("g1", "f3");
+  guest.action("confirm");
+  guest.action("resume");
+  expect(host.app.play.match.game.position).toStrictEqual(
+    guest.app.play.match.game.position,
+  );
+  expect(guest.root.textContent).toMatch(/Cf3/);
+  guest.action("confirm");
+  guest.action("resign");
+  expect(host.root.textContent).toMatch(/Você venceu/);
+  expect(guest.root.textContent).toMatch(/Você desistiu/);
+  host.action("home");
+  expect(host.app.play).toBe(null);
+});
+test("manual invitation rejects invalid input and cancellation ignores late links", async () => {
+  let resolve;
+  const ui = mount(base, () => ({
+    host: () =>
+      new Promise((r) => {
+        resolve = r;
+      }),
+    close() {},
+  }));
+  ui.action("join");
+  ui.find("textarea").value = "not a link";
+  ui.action("generate");
+  expect(ui.root.textContent).toMatch(/inválido/);
+  ui.action("home");
+  ui.action("host");
+  ui.action("home");
+  resolve(signal("offer"));
+  await tick();
+  expect(ui.find("h1").textContent).toBe("Xadrez a dois");
+});
+
+test("promotion waits for a choice and updates the remote board", async () => {
+  const { createPeer, clients } = createPair();
+  const white = mount(base, createPeer),
+    black = mount(base, createPeer);
+  white.action("host");
+  await tick();
+  black.action("join");
+  black.find("textarea").value = white.find("textarea").value;
+  black.action("generate");
+  await tick();
+  white.action("answer");
+  white.find("textarea").value = black.find("textarea").value;
+  white.action("connect");
+  await tick();
+  white.move("a2", "a4");
+  black.move("h7", "h5");
+  white.move("a4", "a5");
+  black.move("h5", "h4");
+  white.move("a5", "a6");
+  black.move("h4", "h3");
+  white.move("a6", "b7");
+  black.move("h3", "g2");
+  white.move("b7", "a8");
+  expect(white.find("h1").textContent).toBe("Promover peão");
+  expect(black.app.play.match.game.position.board[0]).toBe("r");
+  white.action("promote-n");
+  expect(black.app.play.match.game.position.board[0]).toBe("N");
+  expect(white.app.play.match.game.position.board).toBe(
+    black.app.play.match.game.position.board,
+  );
+  clients[0].lost();
+  expect(white.find("h1").textContent).toBe("Conexão perdida");
+});
+
+test("an invalid link can be dismissed without exposing it in page content", () => {
+  const ui = mount(base + "#roque-v1=unreadable");
+  expect(ui.env.location.hash).toBe("");
+  expect(ui.find("h1").textContent).toBe("Confira o link");
+  expect(ui.root.textContent).not.toMatch(/unreadable/);
+  ui.action("home");
+  expect(ui.find("[data-action=host]")).toBeTruthy();
+});
+
+test("training supports text controls, a single board tab stop and returning from the guide", () => {
+  const ui = mount();
+  ui.action("learn");
+  expect(ui.root.querySelectorAll('.cell[tabindex="0"]').length).toBe(1);
+  ui.find("#choices").value = "52";
+  ui.action("choose");
+  expect(ui.find("#choices").textContent).toMatch(/2 casas para cima/);
+  ui.action("guide");
+  ui.action("learn");
+  expect(ui.find("[data-square=e2]").classList.contains("hot")).toBe(true);
+  ui.find("#choices").value = "36";
+  ui.action("choose");
+  expect(ui.root.textContent).toMatch(/duas casas/);
+  ui.action("task-1");
+  ui.action("hint");
+  ui.action("hint");
+  expect(ui.root.textContent).toMatch(/De e4 para d5/);
+  ui.find("#choices").value = "27";
+  ui.action("choose");
+  expect(ui.find("progress").getAttribute("value")).toBe("2");
+});
+
+test("internet access requires per-game consent on both invitation paths", async () => {
+  const modes = [];
+  const peer = (url, events, online) => {
+    modes.push(online);
+    const link = (type) =>
+      Invitation.encode(
+        url,
+        id,
+        {
+          type,
+          sdp: "v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
+        },
+        online,
+      );
+    return {
+      host: () => link("offer"),
+      join: () => link("answer"),
+      close() {},
+    };
+  };
+  const host = mount(base, peer);
+  expect(host.find("#online").checked).toBe(false);
+  host.action("network");
+  expect(host.root.textContent).toMatch(/Cloudflare/);
+  expect(modes).toStrictEqual([]);
+  host.action("host");
+  await tick();
+  const link = host.find("textarea").value;
+  expect(Invitation.parse(link, "offer").online).toBe(true);
+  const guest = mount(link, peer);
+  expect(guest.root.textContent).toMatch(/IP público/);
+  guest.action("home");
+  guest.action("join");
+  guest.find("textarea").value = link;
+  guest.action("generate");
+  expect(guest.root.textContent).toMatch(/Cloudflare/);
+  expect(modes).toStrictEqual([true]);
+  guest.action("accept");
+  await tick();
+  expect(modes).toStrictEqual([true, true]);
+  expect(Invitation.parse(guest.find("textarea").value, "answer").online).toBe(
+    true,
+  );
+  host.action("home");
+  expect(host.find("#online").checked).toBe(false);
+  host.action("network");
+  host.action("network");
+  host.action("host");
+  expect(modes).toStrictEqual([true, true, false]);
+});

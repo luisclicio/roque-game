@@ -1,0 +1,123 @@
+import { Invitation, PROTOCOL } from "./signaling.js";
+
+export class NoCandidatesError extends Error {}
+
+// One connection per invitation. Gather all candidates before sharing the link.
+export class Peer {
+  #rtc;
+  #online;
+  #channel;
+  #timer;
+  #closed = false;
+  #cancel;
+  constructor(url, events, online = false) {
+    this.url = url;
+    this.events = events;
+    this.#online = online;
+    this.#rtc = new RTCPeerConnection({
+      iceServers: online ? [{ urls: "stun:stun.cloudflare.com:3478" }] : [],
+    });
+    this.#rtc.onconnectionstatechange = () => {
+      const state = this.#rtc.connectionState;
+      if (state === "failed" || state === "closed") this.#fail();
+      if (state === "disconnected") this.#deadline(12000);
+      if (state === "connected" && this.#channel?.readyState === "open")
+        clearTimeout(this.#timer);
+    };
+  }
+  #deadline(ms) {
+    clearTimeout(this.#timer);
+    this.#timer = setTimeout(() => this.#fail(), ms);
+  }
+  #fail() {
+    if (this.#closed) return;
+    this.close();
+    this.events.lost();
+  }
+  #bind(channel) {
+    if (this.#closed || this.#channel || channel.label !== PROTOCOL) {
+      channel.close();
+      return;
+    }
+    this.#channel = channel;
+    channel.onopen = () => {
+      if (this.#closed) return;
+      clearTimeout(this.#timer);
+      this.events.open();
+    };
+    channel.onmessage = (event) => {
+      if (this.#closed) return;
+      try {
+        if (typeof event.data !== "string" || event.data.length > 256)
+          throw Error("Invalid packet");
+        this.events.message(JSON.parse(event.data));
+      } catch {
+        this.#fail();
+      }
+    };
+    channel.onerror = channel.onclose = () => this.#fail();
+  }
+  async #link() {
+    const rtc = this.#rtc;
+    await rtc.setLocalDescription();
+    if (rtc.iceGatheringState !== "complete") {
+      await new Promise((resolve, reject) => {
+        const finish = () => {
+          clearTimeout(timeout);
+          rtc.onicegatheringstatechange = null;
+          this.#cancel = null;
+          resolve();
+        };
+        const timeout = setTimeout(finish, 8000);
+        this.#cancel = () => {
+          finish();
+          reject(Error("Cancelled"));
+        };
+        rtc.onicegatheringstatechange = () => {
+          if (rtc.iceGatheringState === "complete") finish();
+        };
+      });
+    }
+    if (!rtc.localDescription?.sdp.includes("a=candidate:"))
+      throw new NoCandidatesError("No network candidates");
+    return Invitation.encode(
+      this.url,
+      this.id,
+      rtc.localDescription,
+      this.#online,
+    );
+  }
+  async host() {
+    this.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+      n.toString(16).padStart(2, "0"),
+    ).join("");
+    this.#bind(this.#rtc.createDataChannel(PROTOCOL));
+    return this.#link();
+  }
+  async join(invitation) {
+    if (invitation.online !== this.#online)
+      throw Error("Unexpected connection mode");
+    this.id = invitation.id;
+    this.#rtc.ondatachannel = (event) => this.#bind(event.channel);
+    await this.#rtc.setRemoteDescription(invitation.description);
+    return this.#link();
+  }
+  async connect(answer) {
+    const { description, online } = Invitation.parse(answer, "answer", this.id);
+    if (online !== this.#online) throw Error("Unexpected connection mode");
+    await this.#rtc.setRemoteDescription(description);
+    if (this.#channel.readyState !== "open") this.#deadline(30000);
+  }
+  send(packet) {
+    if (this.#channel?.readyState !== "open")
+      throw Error("Channel unavailable");
+    this.#channel.send(JSON.stringify(packet));
+  }
+  close() {
+    if (this.#closed) return;
+    this.#closed = true;
+    clearTimeout(this.#timer);
+    this.#cancel?.();
+    this.#rtc.close();
+  }
+}

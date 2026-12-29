@@ -1,0 +1,79 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roque · Prévia Eixo</title>
+<style>/*STYLE*/</style>
+<main aria-live="polite"></main>
+<script>/*TRAINER*/</script>
+<script>
+const [states,pieces,extras,auto]=/*DATA*/
+ function piece(p){
+  if(p===' ')return ''
+  const key=p.toLowerCase(),white=key!==p,[main,detail]=pieces[key]
+  return `<svg viewBox="0 0 48 48" stroke="var(--black)" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${extras[key]||''}" stroke-width="4.2"/><path d="${main}" stroke-width="2" fill="${white?'white':'var(--black)'}"/><path d="${detail}" stroke-width="1.7" stroke="${white?'var(--black)':'var(--light)'}"/></svg>`
+ }
+ const defaultHeader='<header><b class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span>Roque</b><span class="network"><svg viewBox="0 0 48 48" fill="none" stroke-width="4" stroke-linecap="round"><path d="M5 18 Q24 2 43 18 M11 25 Q24 14 37 25 M18 32 Q24 27 30 32 M24 39 h0.1"/></svg>Rede local</span></header>'
+let last='match',timer
+const main=document.querySelector('main')
+const types='prbnqk'
+const labels=['Peão','Torre','Bispo','Cavalo','Dama','Rei']
+function describe(p){
+ if(p===' ')return 'Casa vazia'
+ return labels[types.indexOf(p.toLowerCase())]+' das '+(p===p.toUpperCase()?'brancas':'pretas')
+}
+function render(){
+ clearTimeout(timer)
+ const hash=location.hash.slice(1)
+ const key=Object.hasOwn(states,hash)?hash:'home'
+ const state=states[key]
+ const {step,guide,dots=[],hint}=state
+ if(step){window.showPractice(step,key);return}
+ window.resetPractice()
+ const current=guide
+ const count=6
+ const progress=current?'<div class="progress">'+Array.from({length:count},(_,i)=>'<i class="'+(i<current?'done':'')+'"></i>').join('')+'</div>':''
+ const library=guide?'<div class="library">'+Array.from(types,(p,i)=>`<button aria-label="${labels[i]}" aria-pressed="${guide===i+1}" class="${guide===i+1?'active':''}" data-go="${i?'guide-'+i:'guide'}">${piece(guide===i+1?p:p.toUpperCase())}</button>`).join('')+'</div>':''
+ const option=['home','online'].includes(key)?`<label class="connection">Jogar pela internet<input type="checkbox" role="switch" ${key==='online'?'checked':''}></label>`:''
+ const head=key.startsWith('online')?defaultHeader.replace(/<svg.*Rede local/,'Internet'):current?defaultHeader.replace(/<svg.*Rede local/, (step?'Treino':'Peças')+' · '+current+' de '+count):defaultHeader
+ document.body.className=current?'lesson':''
+ if(state.turn) last=key
+ const boardState=['resign','end'].includes(key)?states[last]:state
+ const {flip,pos,hot,warning}=boardState
+ const board=Array.from(pos,(_,z)=>{
+   const i=flip?63-z:z,p=pos[i],dest=state.targets[i]
+   const tag=dest?'button':'div',file='abcdefgh'[i%8],rank=8-(i>>3)
+   const classes=['cell',(z%8+(z>>3))%2?'dark':'',hot.includes(i)?'hot':'',i===warning?'warning':'',(dest&&p===' ')||dots.includes(i)?'target':'',i===state.focus||i===state.ring?'marked':''].join(' ')
+   return `<${tag} class="${classes}" aria-label="${describe(p)}, ${file}${rank}${dest?', toque aqui':''}" ${dest?'data-go="'+dest+'"':''}>${piece(p)}${z%8?'':'<span>'+rank+'</span>'}${z>=56?'<small>'+file+'</small>':''}</${tag}>`
+ }).join('')
+ function player(me){
+   const white=me!==flip
+   const avatar=piece(white?'p':'P').replace('<svg','<svg style="background:'+(white?'white':'var(--black)')+'"')
+   return `<div class="person ${me?'me':'them'}">${avatar}${me?'Você · ':''}${white?'Brancas':'Pretas'}${me?'<b class="'+(state.turn==='Xeque'?'alert':'')+'">'+state.turn+'</b>':''}</div>`
+ }
+ const moves=state.history.map(([a,b],i)=>{
+   const last=i===state.history.length-1
+   return `<div><span>${i+1}.</span><span class="${last&&!b?'latest':''}">${a}</span><strong class="${last&&b?'latest':''}">${b}</strong></div>`
+ }).join('')
+ const panel=state.turn?
+   player(false)+player(true)+'<section>'+(hint?'<p class="tip">'+hint+'</p>':'')+'<b>Jogadas</b>'+(moves?'<div class="moves">'+moves+'</div>':'<p>Aguardando o primeiro lance.</p>')+'</section><button data-go="resign">Desistir</button>':
+   `<div class="copy">${progress}<h1>${state.title}</h1><p>${state.body}</p>${option}<div role="status" class="feedback"></div>${library}${state.field?'<textarea rows="2" aria-label="Link" placeholder="'+state.field+'">'+(state.field.startsWith('https')?state.field:'')+'</textarea>':''}<div class="actions">${state.actions.map(([label,dest],i)=>`<button class="${i===0&&!['Cancelar','Sair do treino','Conhecer as peças'].includes(label)?'primary':''}" data-go="${dest}">${label}</button>`).join('')}</div></div>`
+ main.className=state.turn?'':'setup'
+ main.innerHTML=`<aside>${head}${panel}</aside><div class="board" aria-label="Tabuleiro">${board}</div>`
+ if(auto[key])timer=setTimeout(()=>location.replace('#'+auto[key]),key.endsWith('waiting')?3200:1500)
+}
+main.onchange=event=>{
+ if(event.target.matches('.connection input'))location.hash=event.target.checked?'online':'home'
+}
+main.onclick=event=>{
+ const button=event.target.closest('[data-go]')
+ if(!button)return
+ const dest=button.dataset.go
+ const input=main.querySelector('textarea')
+ if(input&&button.classList.contains('primary')&&!input.value.trim()){
+   location.hash=dest==='answer'?'invalid':'error'
+   return
+ }
+ location.hash=dest==='back'?last:dest
+}
+onhashchange=render
+render()
+</script></html>

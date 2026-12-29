@@ -1,0 +1,24 @@
+{
+  "name": "roque-game",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "play": "bun scripts/serve.js",
+    "test": "bun test",
+    "test:browser": "bash tests/browser.sh",
+    "format": "bun --bun prettier --write src tests scripts styles.css index.html package.json",
+    "check": "bun --bun prettier --check src tests scripts styles.css index.html package.json",
+    "test:browser:simulated": "bash tests/browser.sh --simulated",
+    "screenshots": "bash docs/screenshots.sh",
+    "mockups": "bash .ui-studio/build.sh"
+  },
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4",
+    "prettier": "3.10.3"
+  },
+  "packageManager": "bun@1.4.5"
+}

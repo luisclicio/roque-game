@@ -1,0 +1,148 @@
+{
+  "name": "Roque",
+  "backend": "figcraft",
+  "file": "design",
+  "kit": "css",
+  "icons": {
+    "pack": "none"
+  },
+  "pages": [
+    {
+      "name": "00 Foundations",
+      "slug": "00-foundations",
+      "module": "screens.foundations"
+    },
+    {
+      "name": "Mesa",
+      "slug": "play",
+      "module": "screens.game"
+    },
+    {
+      "name": "Celular",
+      "slug": "phone-play",
+      "module": "screens.mobile"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Mesa · Criar",
+      "start": "home"
+    },
+    {
+      "name": "Mesa · Receber convite",
+      "start": "join"
+    },
+    {
+      "name": "Celular · Criar",
+      "start": "phone-home"
+    },
+    {
+      "name": "Celular · Receber convite",
+      "start": "phone-join"
+    },
+    {
+      "name": "Mesa · Partida",
+      "start": "match"
+    },
+    {
+      "name": "Mesa · Xeque",
+      "start": "check"
+    },
+    {
+      "name": "Mesa · Promoção",
+      "start": "promote"
+    },
+    {
+      "name": "Mesa · Mate",
+      "start": "mate"
+    },
+    {
+      "name": "Mesa · Empate",
+      "start": "draw"
+    },
+    {
+      "name": "Mesa · Desconexão",
+      "start": "lost"
+    },
+    {
+      "name": "Mesa · Erro",
+      "start": "error"
+    },
+    {
+      "name": "Celular · Partida",
+      "start": "phone-match"
+    },
+    {
+      "name": "Celular · Xeque",
+      "start": "phone-check"
+    },
+    {
+      "name": "Celular · Promoção",
+      "start": "phone-promote"
+    },
+    {
+      "name": "Celular · Mate",
+      "start": "phone-mate"
+    },
+    {
+      "name": "Celular · Empate",
+      "start": "phone-draw"
+    },
+    {
+      "name": "Celular · Desconexão",
+      "start": "phone-lost"
+    },
+    {
+      "name": "Celular · Erro",
+      "start": "phone-error"
+    },
+    {
+      "name": "Mesa · Derrota",
+      "start": "defeat"
+    },
+    {
+      "name": "Mesa · Convite inválido",
+      "start": "invalid"
+    },
+    {
+      "name": "Celular · Derrota",
+      "start": "phone-defeat"
+    },
+    {
+      "name": "Celular · Convite inválido",
+      "start": "phone-invalid"
+    },
+    {
+      "name": "Mesa · Aprender",
+      "start": "learn"
+    },
+    {
+      "name": "Mesa · Peças",
+      "start": "guide"
+    },
+    {
+      "name": "Celular · Aprender",
+      "start": "phone-learn"
+    },
+    {
+      "name": "Celular · Peças",
+      "start": "phone-guide"
+    },
+    {
+      "name": "Mesa · Abertura",
+      "start": "opening"
+    },
+    {
+      "name": "Celular · Abertura",
+      "start": "phone-opening"
+    },
+    {
+      "name": "Mesa · Convite pela internet",
+      "start": "online-join"
+    },
+    {
+      "name": "Celular · Convite pela internet",
+      "start": "phone-online-join"
+    }
+  ]
+}
