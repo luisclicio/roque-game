@@ -15,7 +15,7 @@
       // The shell driver relays packets between isolated browser sessions.
       // Use a decimal string so payloads never become executable shell or JS syntax.
       window.outbox = [];
-      function createPeer(url, events, online) {
+      function createPeer(url, events, online, guided) {
         const id = "a".repeat(32);
         const link = (type) =>
           Invitation.encode(
@@ -26,6 +26,7 @@
               sdp: "v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
             },
             online,
+            guided,
           );
         const send = (packet) =>
           window.outbox.push(

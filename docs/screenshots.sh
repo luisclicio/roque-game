@@ -25,6 +25,9 @@ opponent() {
 browser open "$base/"
 browser set viewport 390 900
 shot home
+action solo
+shot solo
+action home
 browser click '.utilities a'
 browser wait '.collection svg'
 browser screenshot --full "$PWD/docs/screenshots/about.png"
@@ -44,6 +47,7 @@ move e2 e4
 action reply
 shot opening
 browser open "$base/tests/simulated.html"
+action create
 action host
 browser wait textarea
 opponent '{"type":"open"}'

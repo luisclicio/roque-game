@@ -15,7 +15,9 @@ export class View {
     panel,
     board,
     {
-      header = renderHeader(this.online ? "Internet" : undefined),
+      header = renderHeader(
+        this.solo ? "Solo" : this.online ? "Internet" : undefined,
+      ),
       playing = false,
       lesson = false,
     } = {},
@@ -29,18 +31,29 @@ export class View {
     title,
     description,
     actions = [],
-    { board = { pos: initial }, field, output, connectionOption, address } = {},
+    {
+      board = { pos: initial },
+      field,
+      output,
+      connectionOption,
+      solo,
+      address,
+    } = {},
   ) {
     const option = connectionOption
       ? `<label class="connection">Jogar pela internet<input id="online" type="checkbox" role="switch" data-action="network" aria-describedby="connection-info" autocomplete="off"></label>`
       : "";
+    const guide =
+      connectionOption || solo
+        ? `<label class="connection">Modo guiado${solo ? "" : " para os dois"}<input id="guided" type="checkbox" role="switch" checked autocomplete="off"></label>`
+        : "";
     const input = address
       ? `<label for="local-ip">IPv4 do Wi-Fi</label><input id="local-ip" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="192.168.1.20" maxlength="15">`
       : field
         ? `<textarea aria-label="${field}" placeholder="${field}" rows="3" spellcheck="false" ${output ? "readonly" : ""}></textarea>`
         : "";
     this.render(
-      `<div class="copy"><h1>${title}</h1><p id="connection-info">${description}</p>${option}${input}<div class="feedback" role="status"></div><div class="actions">${actions.map(([label, action], i) => button(label, action, i === 0 && (action !== "home" || actions.length === 1))).join("")}</div></div>`,
+      `<div class="copy"><h1>${title}</h1><p id="connection-info">${description}</p>${guide}${option}${input}<div class="feedback" role="status"></div><div class="actions">${actions.map(([label, action], i) => button(label, action, i === 0 && (action !== "home" || actions.length === 1))).join("")}</div></div>`,
       board,
     );
     if (output) this.root.querySelector("textarea").value = output;
@@ -51,8 +64,8 @@ export class View {
     );
     this.root.querySelector("#connection-info").textContent = description;
     this.root.querySelector('[data-action="host"]').textContent = online
-      ? "Criar partida pela internet"
-      : "Criar partida";
+      ? "Criar convite pela internet"
+      : "Criar convite";
   }
   feedback(message) {
     const status = this.root.querySelector(".feedback");

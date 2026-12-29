@@ -28,6 +28,18 @@ kill "$server"
 wait "$server" || true
 server=""
 browser reload
+browser wait "[data-action=solo]"
+browser click "[data-action=solo]"
+browser click "[data-action=black]"
+browser wait "button[data-square=e7]"
+browser click "[data-square=e7]"
+browser click "[data-square=e5]"
+browser wait --fn 'document.querySelectorAll(".moves div").length === 2'
+browser click "[data-action=confirm]"
+browser click "[data-action=resign]"
+browser click "[data-action=rematch]"
+browser wait "button[data-square=e2]"
+browser reload
 browser wait '[data-action=learn]'
 browser click '.utilities a'
 browser wait --text 'Sobre o Roque'

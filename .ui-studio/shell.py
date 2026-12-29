@@ -34,7 +34,10 @@ def layout(root,key,state,phone):
         if step or guide:
             txt(x-24,y-4,136,28,f'Treino · {step-1}/{state["total"]}' if step else f'Peças · {guide} de 6',14,accent,'s','center')
             return
-        if key.startswith('online'):
+        if key.endswith('solo'):
+            txt(x+60,y-3,60,27,'Solo',14,dim,'s')
+            return
+        if key.removeprefix('free-').startswith('online'):
             txt(x+27,y-3,92,27,'Internet',14,dim,'s')
             return
         icon(x,y,21,'M5 18 Q24 2 43 18 M11 25 Q24 14 37 25 M18 32 Q24 27 30 32 M24 39 h0.1',accent,None,4)
@@ -135,17 +138,12 @@ def layout(root,key,state,phone):
             player(16 if phone else 28,(514 if me else 84) if phone else (228 if me else 168),358 if phone else 260,me)
         a,b,l=(16,580,358) if phone else (28,324,260)
         b-=16
-        txt(a,b,l-50,34,'Modo guiado',15,ink,'s')
-        active=not state.get('free')
-        box(a+l-42,b+5,42,24,accent if active else dim,12)
-        box(a+l-(21 if active else 39),b+8,18,18,black,9)
-        go(box(a,b,l,34),state['toggle'])
-        b+=42
         if hint:
             box(a,b,l,76,line,10)
             txt(a+12,b+4,l-24,68,hint,14,ink)
             b+=90
         txt(a,b,150,28,'Jogadas',16,ink,'s')
+        txt(a+l-100,b,100,28,'Sem guia' if state.get('free') else 'Com guia',14,dim,'m','right')
         moves=state['history']
         if not moves: txt(a,b+40,l,32,'Aguardando o primeiro lance.',15,dim)
         shown=moves[-4:] if phone else moves
@@ -174,14 +172,19 @@ def layout(root,key,state,phone):
         if key in auto: go(label,auto[key])
         consent=key in ('online','online-join','local-ip','invite')
         txt(a,b+46,l,88 if consent else 72,state['body'],15 if consent else 16,dim,'r')
-        if key in ('home','online'):
-            active=key=='online'
-            top=b+(138 if active else 106)
-            txt(a,top,l-48,44,'Jogar pela internet',15,ink,'m')
-            box(a+l-42,top+10,42,24,accent if active else dim,12)
-            box(a+l-(21 if active else 39),top+13,18,18,black,9)
-            go(box(a,top,l,44),'home' if active else 'online')
-            b=top-90
+        setup=key.removeprefix('free-')
+        if setup in ('create','online','solo'):
+            free=state.get('free')
+            top=b+142
+            rows=[('Modo guiado' if setup=='solo' else 'Modo guiado para os dois',not free,setup if free else 'free-'+setup)]
+            if setup!='solo': rows.append(('Jogar pela internet',setup=='online',('free-' if free else '')+('create' if setup=='online' else 'online')))
+            for name,active,dest in rows:
+                txt(a,top,l-48,44,name,15,ink,'m')
+                box(a+l-42,top+10,42,24,accent if active else dim,12)
+                box(a+l-(21 if active else 39),top+13,18,18,black,9)
+                go(box(a,top,l,44),dest)
+                top+=46
+            b=top-132
         if key in ('invite','local-ip'): b+=12
         if state.get('field'):
             box(a,b+126,l,48,black,8,line)
@@ -200,9 +203,9 @@ def layout(root,key,state,phone):
             b+=56
         for j,(name,dest) in enumerate(state['actions']):
             button(a,b+140+j*54,l,name,dest,name not in ('Cancelar','Sair do treino','Conhecer as peças') and j==0)
-        if key in ('home','online'):
-            go(txt(a,b+304,82,44,'Sobre',14,dim),'about')
-            go(txt(a+l-140,b+304,140,44,'↓ Instalar Roque',14,accent,'s','right'),'install')
+        if key=='home':
+            go(txt(a,b+358,82,44,'Sobre',14,dim),'about')
+            go(txt(a+l-140,b+358,140,44,'↓ Instalar Roque',14,accent,'s','right'),'install')
     n=d/8
     for z in range(64):
         i=63-z if flip else z

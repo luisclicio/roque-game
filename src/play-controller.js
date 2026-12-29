@@ -2,7 +2,12 @@ import { color } from "./chess/position.js";
 import { MatchView } from "./ui/match-view.js";
 
 export class PlayController {
-  guided = true;
+  get guided() {
+    return this.match.guided;
+  }
+  close() {
+    clearTimeout(this.timer);
+  }
   connected = true;
   selected = null;
   promotion = null;
@@ -21,6 +26,18 @@ export class PlayController {
     this.render();
   }
   render(message = "") {
+    this.close();
+    if (
+      this.match.computer &&
+      !this.match.myTurn &&
+      !this.match.game.result &&
+      !this.confirming
+    ) {
+      this.timer = setTimeout(() => {
+        this.match.reply();
+        this.render();
+      }, 400);
+    }
     if (this.match.game.result) {
       this.selected = this.promotion = null;
       this.confirming = false;
@@ -71,12 +88,6 @@ export class PlayController {
   }
   action(name) {
     if (this.recovering) return;
-    if (name === "toggle-guidance") {
-      this.guided = !this.guided;
-      this.render();
-      this.view.focusGuidance();
-      return;
-    }
     if (this.connected && name === "rematch") this.match.offerRematch();
     if (this.connected && name === "decline") this.match.declineRematch();
     if (name === "confirm") this.confirming = true;

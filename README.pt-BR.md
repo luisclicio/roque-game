@@ -5,7 +5,7 @@
 <h1 align="center">Roque</h1>
 
 <p align="center">
-  Xadrez para duas pessoas na rede local ou pela internet, com um treino para aprender no seu ritmo.<br>
+  Xadrez contra o computador ou outra pessoa, com treino para aprender no seu ritmo.<br>
   <a href="https://luisclicio.github.io/roque-game/"><b>Jogar Roque</b></a> · <a href="#como-rodar">Rodar localmente</a> · <a href="README.md">Read in English</a>
 </p>
 
@@ -30,15 +30,19 @@ Comece com qualquer peão branco. Depois, descubra por que ele anda para a frent
 
 | Início | Guia do cavalo | Captura |
 |---|---|---|
-| ![As três opções de início](docs/screenshots/home.png) | ![Oito casas que o cavalo pode alcançar](docs/screenshots/pieces.png) | ![Peão com opções de avanço e captura](docs/screenshots/capture.png) |
+| ![As quatro opções de início](docs/screenshots/home.png) | ![Oito casas que o cavalo pode alcançar](docs/screenshots/pieces.png) | ![Peão com opções de avanço e captura](docs/screenshots/capture.png) |
+
+## Jogar contra o computador
+
+Escolha [**Jogar contra o computador**](docs/screenshots/solo.png), configure o guia e escolha sua cor. O computador responde aos seus lances até a partida terminar, inclusive offline. **Jogar novamente** inverte as cores.
 
 ## Jogar a dois
 
-O jogo começa no modo local. Se estiverem em redes diferentes, ative **Jogar pela internet** antes de criar a partida. Quem receber o convite precisa escolher **Aceitar e ativar internet**. Cada navegador consulta o [STUN da Cloudflare](https://developers.cloudflare.com/realtime/turn/) apenas ao criar ou aceitar uma partida pela internet. A Cloudflare verá seu IP público e a outra pessoa também poderá vê-lo. Algumas redes bloqueiam a conexão direta. O Roque não usa retransmissão por TURN. Ao voltar ao início, a opção fica desligada novamente.
+O jogo começa no modo local. Se estiverem em redes diferentes, ative **Jogar pela internet** ao criar a partida. Quem receber o convite precisa escolher **Aceitar e ativar internet**. Cada navegador consulta o [STUN da Cloudflare](https://developers.cloudflare.com/realtime/turn/) apenas ao criar ou aceitar uma partida pela internet. A Cloudflare verá seu IP público e a outra pessoa também poderá vê-lo. Algumas redes bloqueiam a conexão direta. O Roque não usa retransmissão por TURN. Ao voltar ao início, a opção fica desligada novamente.
 
 ### Aparelhos próximos
 
-1. Abram o Roque nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Mostrar QR Code**.
+1. Abram o Roque nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Criar convite → Mostrar QR Code**.
 2. Quem joga de pretas escolhe **Entrar com convite → Ler QR Code**, lê o convite e aceita. Depois, toca em **Mostrar QR Code** para exibir a resposta.
 3. Na aba original, quem criou a partida toca em **Ler resposta** e aponta a câmera para o segundo código.
 
@@ -46,15 +50,15 @@ A câmera precisa de HTTPS ou localhost e de permissão. O Roque lê as imagens 
 
 ### Por link
 
-1. Abram o mesmo site nos dois aparelhos. Quem joga de brancas escolhe **Criar partida** ou **Criar partida pela internet**, copia o convite e envia para a outra pessoa. Mantenha essa aba aberta.
+1. Abram o mesmo site nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Criar convite**, copia o convite e envia para a outra pessoa. Mantenha essa aba aberta.
 2. Quem joga de pretas abre o link e escolhe **Aceitar convite**. Também pode colar o link em **Entrar com convite**. Depois, usa **Copiar resposta** e devolve o link inteiro.
 3. Na aba original, quem criou a partida escolhe **Já tenho a resposta**, cola o link recebido e toca em **Conectar**. Se o navegador bloquear a cópia, selecione o texto e copie manualmente.
 
 Durante uma queda breve, o jogo pausa por até 30 segundos e continua se o WebRTC recuperar a conexão. Fechar a aba ou perder o canal encerra a sessão. Se a conexão inicial pela rede local falhar, quem criou a partida pode escolher **Opções avançadas → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.
 
-O **Modo guiado** começa ligado. Desative-o no painel da partida para jogar sem dicas, sugestões ou marcações de destino. A escolha vale só para você e pode mudar a qualquer momento. As regras continuam valendo.
+Quem cria a partida define o **Modo guiado** para os dois. Confira a escolha antes de aceitar. Sem o guia, as dicas e os destinos possíveis ficam ocultos. As regras continuam valendo.
 
-Após vitória, derrota, empate ou desistência, escolha **Pedir revanche**. Quando os dois concordarem, as cores se invertem e o tabuleiro recomeça na mesma conexão, sem trocar links ou QR Codes. Cada jogador mantém sua preferência de ajuda. Voltar ao início encerra a conexão.
+Após vitória, derrota, empate ou desistência, escolha **Pedir revanche**. Quando os dois concordarem, as cores se invertem e o tabuleiro recomeça na mesma conexão, sem trocar links ou QR Codes. O modo guiado mantém a configuração original. Voltar ao início encerra a conexão.
 
 Com o guia ligado, toque em uma peça para ver os destinos possíveis. Pontos indicam casas livres e círculos mostram capturas. Para fazer o roque, mova o rei duas casas em direção à torre. Quando um peão chega à última linha, escolha a peça que vai substituí-lo.
 

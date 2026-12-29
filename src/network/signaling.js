@@ -4,11 +4,12 @@ export const PROTOCOL = "roque-v1";
 export class Invitation {
   static prefix = `#${PROTOCOL}=`;
 
-  static encode(url, id, description, online = false) {
+  static encode(url, id, description, online = false, guided = true) {
     const target = new URL(url);
     const payload = JSON.stringify({
       id,
       online,
+      guided,
       type: description.type,
       sdp: description.sdp,
     });
@@ -31,6 +32,7 @@ export class Invitation {
       new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0))),
     );
     if (
+      typeof data.guided !== "boolean" ||
       typeof data.online !== "boolean" ||
       typeof data.id !== "string" ||
       !/^[a-f0-9]{32}$/.test(data.id) ||
@@ -44,6 +46,7 @@ export class Invitation {
     return {
       id: data.id,
       online: data.online,
+      guided: data.guided,
       description: { type: data.type, sdp: data.sdp },
     };
   }

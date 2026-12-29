@@ -25,3 +25,21 @@ root.addEventListener('click',event=>{
  if(action==='home'){trainer.reset();location.hash='home'}
  else if(action)trainer.action(action)
 })
+
+import { ComputerMatch } from '../../src/computer-match.js'
+import { PlayController } from '../../src/play-controller.js'
+let solo
+window.stopSolo=()=>{solo?.close();solo=null}
+window.startSolo=(side,guided)=>{
+ const view=new View(root)
+ view.solo=true
+ solo=new PlayController(new ComputerMatch(side,guided),view)
+ solo.render()
+}
+root.addEventListener('click',event=>{
+ if(!solo)return
+ const cell=event.target.closest('button[data-index]')
+ const action=event.target.closest('[data-action]')?.dataset.action
+ if(cell)solo.select(Number(cell.dataset.index))
+ if(action&&action!=='home')solo.action(action)
+})

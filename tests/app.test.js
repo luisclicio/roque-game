@@ -5,23 +5,29 @@ import { Invitation } from "../src/network/signaling.js";
 
 const base = "https://example.invalid/chess/";
 const id = "a".repeat(32);
-const signal = (type) =>
-  Invitation.encode(base, id, {
-    type,
-    sdp: "v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
-  });
+const signal = (type, guided) =>
+  Invitation.encode(
+    base,
+    id,
+    {
+      type,
+      sdp: "v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
+    },
+    false,
+    guided,
+  );
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 function createPair() {
   const clients = [];
-  function createPeer(url, events) {
+  function createPeer(url, events, online, guided) {
     const index = clients.length;
     clients.push(events);
     return {
       id,
-      host: async () => signal("offer"),
+      host: async () => signal("offer", guided),
       join: async (offer) => {
         expect(offer.id).toBe(id);
-        return signal("answer");
+        return signal("answer", guided);
       },
       connect: async () => clients.forEach((c) => c.open()),
       send: (data) =>
@@ -87,6 +93,7 @@ test("both training paths, all six diagrams, capture and checkmate", () => {
 test("two windows exchange an invitation, play, cancel and resign", async () => {
   const { createPeer } = createPair();
   const host = mount(base, createPeer);
+  host.action("create");
   host.action("host");
   await tick();
   const guest = mount(host.find("textarea").value, createPeer);
@@ -134,22 +141,25 @@ test("manual invitation rejects invalid input and cancellation ignores late link
   ui.action("generate");
   expect(ui.root.textContent).toMatch(/inválido/);
   ui.action("home");
+  ui.action("create");
   ui.action("host");
   ui.action("home");
   resolve(signal("offer"));
   await tick();
-  expect(ui.find("h1").textContent).toBe("Xadrez a dois");
+  expect(ui.find("h1").textContent).toBe("Vamos jogar?");
 });
 
 test("promotion waits for a choice and updates the remote board", async () => {
   const { createPeer, clients } = createPair();
   const white = mount(base, createPeer),
     black = mount(base, createPeer);
+  white.action("create");
   white.action("host");
   await tick();
   black.action("join");
   black.find("textarea").value = white.find("textarea").value;
   black.action("generate");
+  black.action("accept");
   await tick();
   white.action("answer");
   white.find("textarea").value = black.find("textarea").value;
@@ -181,7 +191,7 @@ test("an invalid link can be dismissed without exposing it in page content", () 
   expect(ui.find("h1").textContent).toBe("Confira o link");
   expect(ui.root.textContent).not.toMatch(/unreadable/);
   ui.action("home");
-  expect(ui.find("[data-action=host]")).toBeTruthy();
+  expect(ui.find("[data-action=create]")).toBeTruthy();
 });
 
 test("training supports text controls, a single board tab stop and returning from the guide", () => {
@@ -227,6 +237,7 @@ test("internet access requires per-game consent on both invitation paths", async
     };
   };
   const host = mount(base, peer);
+  host.action("create");
   expect(host.find("#online").checked).toBe(false);
   host.action("network");
   expect(host.root.textContent).toMatch(/Cloudflare/);
@@ -250,6 +261,7 @@ test("internet access requires per-game consent on both invitation paths", async
     true,
   );
   host.action("home");
+  host.action("create");
   expect(host.find("#online").checked).toBe(false);
   host.action("network");
   host.action("network");
@@ -273,6 +285,7 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
       },
     };
   });
+  ui.action("create");
   ui.action("host");
   await tick();
   expect(ui.find("[data-action=local-ip]")).toBe(null);
@@ -297,6 +310,7 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
   ui.action("local-ip");
   expect(ui.find("#local-ip").value).toBe("");
   ui.action("home");
+  ui.action("create");
   ui.action("network");
   ui.action("host");
   await tick();
@@ -306,6 +320,7 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
 test("a short interruption pauses input and resumes the same game", async () => {
   const { createPeer, clients } = createPair();
   const host = mount(base, createPeer);
+  host.action("create");
   host.action("host");
   await tick();
   const guest = mount(host.find("textarea").value, createPeer);
@@ -366,26 +381,29 @@ test("QR approval preserves privacy and closing a pending scan stops late media"
   expect(ui.find("dialog")).toBeNull();
 });
 
-test("guidance is personal and rematches reuse the channel with colors reversed", async () => {
+test("guidance is shared and rematches reuse the channel with colors reversed", async () => {
   const { createPeer, clients } = createPair();
   const host = mount(base, createPeer);
+  host.action("create");
+  host.find("#guided").click();
   host.action("host");
   await tick();
   const guest = mount(host.find("textarea").value, createPeer);
+  expect(guest.root.textContent).toContain("Sem dicas para os dois");
   guest.action("accept");
   await tick();
   host.action("answer");
   host.find("textarea").value = guest.find("textarea").value;
   host.action("connect");
   await tick();
-  host.action("toggle-guidance");
+  expect(host.find("[role=switch]")).toBeNull();
   expect(host.find(".tip,.marked")).toBeNull();
   host.move("e2");
   expect(host.find(".target,.capture")).toBeNull();
   host.move("e5");
   expect(host.app.play.match.game.history.length).toBe(0);
   host.move("e4");
-  expect(guest.find(".tip")).not.toBeNull();
+  expect(guest.find(".tip,.marked,[role=switch]")).toBeNull();
   guest.action("confirm");
   guest.action("resign");
   host.action("rematch");
@@ -408,4 +426,25 @@ test("guidance is personal and rematches reuse the channel with colors reversed"
   clients[0].lost();
   expect(host.root.textContent).toContain("Você venceu");
   expect(host.root.textContent).toContain("conexão foi encerrada");
+});
+
+test("solo play has its own fixed guidance and cancels pending replies on exit", async () => {
+  const ui = mount();
+  ui.action("solo");
+  ui.find("#guided").click();
+  ui.action("white");
+  expect(ui.root.textContent).toContain("Computador");
+  ui.move("e2");
+  expect(ui.find(".tip,.marked,.target")).toBeNull();
+  ui.move("e4");
+  const match = ui.app.play.match;
+  ui.action("confirm");
+  ui.action("resign");
+  ui.action("rematch");
+  expect(match.side).toBe("b");
+  expect(match.guided).toBe(false);
+  ui.app.home();
+  await Bun.sleep(500);
+  expect(match.game.history).toHaveLength(0);
+  expect(ui.find("[data-action=solo]")).toBeTruthy();
 });

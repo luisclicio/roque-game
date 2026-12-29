@@ -157,7 +157,7 @@ button:not(.cell) {
   cursor: pointer;
 }
 :root {
-  --page: #e9ecec;
+  --page: #101619;
   --panel: #192127;
   --ink: #ffffff;
   --dim: #afbcc6;
@@ -915,7 +915,12 @@ main.about {
 }
 @media (max-width: 959px) and (orientation: portrait) {
   .setup:has(.utilities) .board {
-    max-width: 42svh;
+    max-width: 34svh;
     justify-self: center;
   }
+}
+.mode {
+  float: right;
+  color: var(--dim);
+  font-size: 14px;
 }

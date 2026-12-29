@@ -127,6 +127,7 @@ move() {
   "$player" click "[data-square=$to]"
   relay "$player" "$opponent"
 }
+host click "[data-action=create]"
 start_match
 host set viewport 568 320
 host wait --fn 'document.querySelector(".board").getBoundingClientRect().bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth'
@@ -150,6 +151,8 @@ relay host guest
 guest wait --text 'Você venceu'
 host wait --text 'Você desistiu'
 host click '[data-action=home]'
+host click "[data-action=create]"
+host click "#guided"
 host wait --fn '!document.querySelector("#online").checked'
 if [[ "$url" == *simulated.html ]]; then
   host set viewport 390 844
@@ -179,12 +182,11 @@ host wait --text 'Aceitar revanche'
 host click '[data-action=rematch]'
 relay host guest
 guest wait 'button[data-square=e2]'
-guest click '[data-action=toggle-guidance]'
 guest click '[data-square=e2]'
 guest wait --fn 'document.querySelectorAll(".target,.capture,.marked,.tip").length===0'
 guest click '[data-square=e4]'
 relay guest host
 host wait --text 'e4'
-host wait '.tip'
+host wait --text "Sem guia"
 move host guest e7 e5
 guest wait --text 'e5'

@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Roque · Xadrez a dois",
+  "name": "Roque · Xadrez solo ou a dois",
   "short_name": "Roque",
   "lang": "pt-BR",
-  "description": "Jogue xadrez a dois ou pratique sozinho com exercícios guiados.",
+  "description": "Jogue xadrez contra o computador ou outra pessoa e aprenda com exercícios guiados.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

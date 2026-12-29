@@ -121,7 +121,7 @@ states['defeat']['body']='Seu rei está sob ataque e não tem defesa. Isso é xe
 states['home']['body']='Jogue com alguém na mesma rede ou pratique sozinho antes de começar.'
 screen('invite','Convide alguém','Envie este link para a outra pessoa. Mantenha esta aba aberta para colar a resposta.',[('Copiar convite','reply'),('Já tenho a resposta','manual'),cancel])
 screen('reply','Convide alguém','Link copiado. Envie para a outra pessoa.',[('Já tenho a resposta','manual'),cancel])
-screen('paste','Entrar na partida','Cole o convite recebido. Você joga de pretas.',[('Gerar resposta','answer'),cancel])
+screen('paste','Entrar na partida','Cole o convite recebido. Você joga de pretas.',[('Conferir convite','join'),cancel])
 screen('join','Você joga de pretas','Aceite apenas convites de pessoas que conhece. O próximo passo é gerar uma resposta.',[('Aceitar convite','answer'),cancel])
 screen('answer','Envie a resposta','Envie este link a quem criou a partida. Aguarde aqui até a outra pessoa colar a resposta.',[('Copiar resposta','waiting'),cancel])
 screen('manual','Cole a resposta','Use o link que a outra pessoa enviou de volta.',[('Conectar','connecting'),('Ver convite','invite'),cancel])
@@ -154,7 +154,7 @@ screen('failed','Não foi possível conectar','Confiram o Wi-Fi e o acesso à re
 screen('advanced','Opções avançadas','Se os aparelhos não se encontram no mesmo Wi-Fi, tente o IP local de quem cria.',[('Usar IP do Wi-Fi','local-ip'),cancel])
 screen('recover','Reconectando…','A partida está pausada. O jogo volta se a conexão se recuperar em até 30 segundos.',pos=position)
 auto['recover']='match'
-states['paste'].update(body='Leia o QR Code ou cole o link de quem criou a partida.',actions=[('Ler QR Code','scan-invite'),('Gerar resposta','answer'),cancel])
+states['paste'].update(body='Leia o QR Code ou cole o link de quem criou a partida.',actions=[('Ler QR Code','scan-invite'),('Conferir convite','join'),cancel])
 screen('scan-invite','Ler convite','Enquadre o código inteiro. A imagem fica neste aparelho.',[('Simular leitura','join'),('Usar link','paste')])
 for pre in ('','online-'):
     states[pre+'invite'].update(body='Mostre o QR Code ou envie o link. Depois, receba a resposta nesta aba.',actions=[('Mostrar QR Code',pre+'qr'),('Copiar convite',pre+'reply'),('Já tenho a resposta',pre+'manual'),cancel])
@@ -170,12 +170,11 @@ screen('about','Sobre o Roque')
 screen('shared','Link do jogo copiado.')
 screen('install','Instalar Roque','No menu do navegador, escolha Instalar aplicativo ou Adicionar à tela inicial.',[('Entendi','home')])
 
-# A player can change guidance independently in any game position.
+# Unguided games use separate frames throughout play.
 playing={k for k,v in states.items() if v['turn']}
 for k in sorted(playing):
     frame=states[k]
-    frame['toggle']='free-'+k
-    states['free-'+k]=dict(frame,free=True,hint=None,focus=None,toggle=k,
+    states['free-'+k]=dict(frame,free=True,hint=None,focus=None,
       targets={i:'free-'+dest if dest in playing else dest for i,dest in frame['targets'].items()})
     if k in auto: auto['free-'+k]='free-'+auto[k] if auto[k] in playing else auto[k]
 leave=('Voltar ao início','home')
@@ -186,3 +185,17 @@ for k in ('mate','draw','end','defeat','promote-B','promote-N'):
     auto['waiting-'+k]='play' if f['flip'] else 'black'
 screen('rematch','Você perdeu','A outra pessoa pediu revanche. Na revanche, você joga de brancas.',[('Aceitar revanche','play'),('Recusar','declined'),leave],mate,flip=True)
 screen('declined','Você perdeu','Revanche recusada.',[leave],mate,flip=True)
+
+states['home'].update(title='Vamos jogar?',body='Convide alguém, enfrente o computador ou aprenda no seu ritmo.',actions=[('Criar partida','create'),('Entrar com convite','paste'),('Jogar contra o computador','solo'),('Aprender a jogar','learn')])
+screen('create','Xadrez a dois','Você joga de brancas. O modo guiado mostra dicas e destinos possíveis para os dois.',[('Criar convite','invite'),cancel])
+states['online']['actions']=[('Criar convite pela internet','online-invite'),cancel]
+screen('solo','Contra o computador','As brancas começam. Ative o modo guiado para ver dicas e destinos possíveis.',[('Jogar de brancas','play'),('Jogar de pretas','black'),cancel])
+for key in ('join','online-join'):
+    states[key]['body']='Modo guiado para os dois. '+states[key]['body']
+for key in ('create','online','solo'):
+    states['free-'+key]=dict(states[key],free=True,actions=[(label,'free-'+dest if dest!='home' else dest) for label,dest in states[key]['actions']])
+for pre in ('','online-'):
+    for suffix in ('invite','qr','reply','manual','scan-answer','connecting'):
+        key=pre+suffix
+        states['free-'+key]=dict(states[key],actions=[(label,'free-'+dest if dest!='home' and dest in [pre+s for s in ('invite','qr','reply','manual','scan-answer','connecting')] else dest) for label,dest in states[key]['actions']])
+        if key in auto: auto['free-'+key]='free-play'

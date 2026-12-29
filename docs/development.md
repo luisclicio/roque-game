@@ -10,7 +10,9 @@ In LAN mode the host may supply their own private IPv4 address if local mDNS loo
 
 ### Rematches
 
-The ordered channel carries a rematch request from each player for the same completed round. Two requests, including simultaneous requests, start a fresh game with colors reversed. A decline closes negotiation for that round. Guidance is a local view preference and never travels over the channel.
+The ordered channel carries a rematch request from each player for the same completed round. Two requests, including simultaneous requests, start a fresh game with colors reversed. A decline closes negotiation for that round. The host chooses guidance for both players. Invitations and answers must agree on the boolean `guided` field. Rematches retain this rule.
+
+`ComputerMatch` runs locally with the same game rules. The computer evaluates each legal move and the strongest immediate reply. The controller cancels pending replies on exit or resignation.
 
 ### QR codes and recovery
 

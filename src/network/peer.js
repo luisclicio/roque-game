@@ -7,15 +7,17 @@ export class NoCandidatesError extends Error {}
 export class Peer {
   #rtc;
   #online;
+  #guided;
   #channel;
   #timer;
   #closed = false;
   #recovering = false;
   #cancel;
-  constructor(url, events, online = false) {
+  constructor(url, events, online = false, guided = true) {
     this.url = url;
     this.events = events;
     this.#online = online;
+    this.#guided = guided;
     this.#rtc = new RTCPeerConnection({
       iceServers: online ? [{ urls: "stun:stun.cloudflare.com:3478" }] : [],
     });
@@ -105,7 +107,13 @@ export class Peer {
     const description = address
       ? localOffer(rtc.localDescription, address)
       : rtc.localDescription;
-    return Invitation.encode(this.url, this.id, description, this.#online);
+    return Invitation.encode(
+      this.url,
+      this.id,
+      description,
+      this.#online,
+      this.#guided,
+    );
   }
   async host(address) {
     if (address && this.#online)
@@ -117,7 +125,10 @@ export class Peer {
     return this.#link(address);
   }
   async join(invitation) {
-    if (invitation.online !== this.#online)
+    if (
+      invitation.guided !== this.#guided ||
+      invitation.online !== this.#online
+    )
       throw Error("Unexpected connection mode");
     this.id = invitation.id;
     this.#rtc.ondatachannel = (event) => this.#bind(event.channel);
@@ -128,8 +139,13 @@ export class Peer {
     return response;
   }
   async connect(answer) {
-    const { description, online } = Invitation.parse(answer, "answer", this.id);
-    if (online !== this.#online) throw Error("Unexpected connection mode");
+    const { description, online, guided } = Invitation.parse(
+      answer,
+      "answer",
+      this.id,
+    );
+    if (guided !== this.#guided || online !== this.#online)
+      throw Error("Unexpected connection mode");
     await this.#rtc.setRemoteDescription(description);
     if (this.#channel.readyState !== "open") this.#deadline(30000);
   }

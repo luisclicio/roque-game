@@ -3,6 +3,7 @@ import { QrLink } from "./network/qr-link.js";
 import { isPrivateIPv4 } from "./network/local-address.js";
 import { Peer, NoCandidatesError } from "./network/peer.js";
 import { Invitation } from "./network/signaling.js";
+import { ComputerMatch } from "./computer-match.js";
 import { Match } from "./network/match.js";
 import { View } from "./ui/view.js";
 import { TrainingController } from "./training/controller.js";
@@ -10,13 +11,15 @@ import { PlayController } from "./play-controller.js";
 
 const privacyNotice =
   "A Cloudflare (STUN) verá seu IP público. A outra pessoa também poderá vê-lo. Jogue só com quem conhece.";
-const localIntro = "Jogue na mesma rede ou pratique sozinho antes de começar.";
+const localIntro =
+  "Você joga de brancas. O modo guiado mostra dicas e destinos possíveis para os dois.";
 const cancel = ["Cancelar", "home"];
 export class ChessApp {
   constructor(
     root,
     environment,
-    createPeer = (url, events, online) => new Peer(url, events, online),
+    createPeer = (url, events, online, guided) =>
+      new Peer(url, events, online, guided),
   ) {
     this.root = root;
     this.env = environment;
@@ -50,9 +53,12 @@ export class ChessApp {
     this.view.online = invitation.online;
     this.view.page(
       "Você joga de pretas",
-      invitation.online
-        ? privacyNotice
-        : "Aceite apenas convites de pessoas que conhece. O próximo passo é gerar uma resposta.",
+      (invitation.guided
+        ? "Modo guiado para os dois. "
+        : "Sem dicas para os dois. ") +
+        (invitation.online
+          ? privacyNotice
+          : "Aceite apenas convites de pessoas que conhece. O próximo passo é gerar uma resposta."),
       [
         [
           invitation.online ? "Aceitar e ativar internet" : "Aceitar convite",
@@ -64,7 +70,8 @@ export class ChessApp {
   }
   reset() {
     this.qr.close();
-    this.view.online = false;
+    this.view.online = this.view.solo = false;
+    this.play?.close();
     this.peer?.close();
     this.peer = this.play = this.invitation = null;
     this.training.reset();
@@ -74,14 +81,14 @@ export class ChessApp {
   home() {
     this.reset();
     this.view.page(
-      "Xadrez a dois",
-      localIntro,
+      "Vamos jogar?",
+      "Convide alguém, enfrente o computador ou aprenda no seu ritmo.",
       [
-        ["Criar partida", "host"],
+        ["Criar partida", "create"],
         ["Entrar com convite", "join"],
+        ["Jogar contra o computador", "solo"],
         ["Aprender a jogar", "learn"],
       ],
-      { connectionOption: true },
     );
     this.root
       .querySelector(".copy")
@@ -151,6 +158,7 @@ export class ChessApp {
     this.guest = Boolean(invitation);
     this.manualAddress = Boolean(address);
     this.view.online = online;
+    const guided = invitation?.guided ?? this.guided;
     const side = invitation ? "b" : "w";
     this.view.page("Preparando o link…", "Mantenha esta aba aberta.", [cancel]);
     let peer;
@@ -161,7 +169,10 @@ export class ChessApp {
           open: () => {
             if (this.peer !== peer || this.play) return;
             this.qr.close();
-            this.play = new PlayController(new Match(side, peer), this.view);
+            this.play = new PlayController(
+              new Match(side, peer, guided),
+              this.view,
+            );
             this.play.render();
           },
           message: (packet) => {
@@ -175,6 +186,7 @@ export class ChessApp {
           },
         },
         online,
+        guided,
       );
       this.peer = peer;
       const link = await (invitation
@@ -233,7 +245,8 @@ export class ChessApp {
   async connect(text) {
     const peer = this.peer;
     try {
-      if (Invitation.parse(text, "answer", peer.id).online !== this.view.online)
+      const answer = Invitation.parse(text, "answer", peer.id);
+      if (answer.online !== this.view.online || answer.guided !== this.guided)
         throw Error("Unexpected connection mode");
     } catch {
       return this.view.feedback("Use a resposta completa deste convite.");
@@ -304,7 +317,37 @@ export class ChessApp {
             );
           return this.prepare(null, false, address);
         }
+        case "create":
+          return this.view.page(
+            "Xadrez a dois",
+            localIntro,
+            [["Criar convite", "host"], cancel],
+            { connectionOption: true },
+          );
+        case "solo":
+          this.view.solo = true;
+          return this.view.page(
+            "Contra o computador",
+            "As brancas começam. Ative o modo guiado para ver dicas e destinos possíveis.",
+            [
+              ["Jogar de brancas", "white"],
+              ["Jogar de pretas", "black"],
+              cancel,
+            ],
+            { solo: true },
+          );
+        case "white":
+        case "black":
+          this.play = new PlayController(
+            new ComputerMatch(
+              action === "white" ? "w" : "b",
+              this.root.querySelector("#guided").checked,
+            ),
+            this.view,
+          );
+          return this.play.render();
         case "host":
+          this.guided = this.root.querySelector("#guided").checked;
           return this.prepare(null, this.root.querySelector("#online").checked);
         case "accept":
           return this.prepare(this.invitation);
@@ -315,7 +358,7 @@ export class ChessApp {
             "Leia o QR Code ou cole o link de quem criou a partida.",
             [
               ["Ler QR Code", "scan-invite"],
-              ["Gerar resposta", "generate"],
+              ["Conferir convite", "generate"],
               cancel,
             ],
             { field: "Cole o convite aqui" },
@@ -329,8 +372,7 @@ export class ChessApp {
               "Convite inválido. Cole o link completo.",
             );
           }
-          if (invitation.online) return this.review(invitation);
-          return this.prepare(invitation);
+          return this.review(invitation);
         }
         case "copy":
           return this.copy();

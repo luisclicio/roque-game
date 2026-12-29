@@ -5,7 +5,7 @@
 <h1 align="center">Roque</h1>
 
 <p align="center">
-  Chess for two people on a local network or over the internet, with a place to learn your first moves on your own.<br>
+  Play chess against the computer or another person, or learn your first moves at your own pace.<br>
   <a href="https://luisclicio.github.io/roque-game/"><b>Play Roque</b></a> · <a href="#run-it">Run locally</a> · <a href="README.pt-BR.md">Leia em português</a>
 </p>
 
@@ -30,7 +30,11 @@ Choose **Aprender a jogar**. Try moving any white pawn, then learn how a pawn ca
 
 | Home | Knight guide | Pawn capture |
 |---|---|---|
-| ![Home with the three ways to start](docs/screenshots/home.png) | ![The eight squares a knight can reach](docs/screenshots/pieces.png) | ![A pawn can advance or capture diagonally](docs/screenshots/capture.png) |
+| ![Home with the four ways to start](docs/screenshots/home.png) | ![The eight squares a knight can reach](docs/screenshots/pieces.png) | ![A pawn can advance or capture diagonally](docs/screenshots/capture.png) |
+
+## Play the computer
+
+Choose [**Jogar contra o computador**](docs/screenshots/solo.png), set guidance and pick your color. The computer responds to your moves until the game ends, even offline. **Jogar novamente** swaps colors.
 
 ## Play together
 
@@ -38,7 +42,7 @@ Local play is the default. For different networks, switch on **Jogar pela intern
 
 ### Nearby devices
 
-1. Open Roque on both devices. White chooses **Criar partida → Mostrar QR Code**.
+1. Open Roque on both devices. White chooses **Criar partida → Criar convite → Mostrar QR Code**.
 2. Black chooses **Entrar com convite → Ler QR Code**, scans the invitation and accepts it. Choose **Mostrar QR Code** to display the reply.
 3. White taps **Ler resposta** on the original invitation and scans the reply. Keep both tabs open.
 
@@ -46,15 +50,15 @@ Camera access requires HTTPS or localhost and permission. Roque reads the frames
 
 ### By link
 
-1. Open the same site on both devices. White chooses **Criar partida** or **Criar partida pela internet**, copies the invitation and sends it privately. Keep the original tab open.
+1. Open the same site on both devices. White chooses **Criar partida → Criar convite**, copies the invitation and sends it privately. Keep the original tab open.
 2. Black opens the link and chooses **Aceitar convite**, or pastes it under **Entrar com convite**. Choose **Copiar resposta** and send the full reply back.
 3. In the original tab, White selects **Já tenho a resposta**, pastes the reply and chooses **Conectar**. If copying is unavailable, select and copy the text manually.
 
 During a brief interruption, the board pauses for up to 30 seconds and resumes if WebRTC recovers. Closing a tab or losing the channel ends the session. If local setup fails, the host can choose **Opções avançadas → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.
 
-Switch off **Modo guiado** at any point to hide hints, suggestions and legal destinations on your own device. Chess rules still apply.
+The host chooses **Modo guiado** for both players. Review the setting before accepting. Turning it off hides hints and legal destinations. Chess rules still apply.
 
-After a win, loss, draw or resignation, choose **Pedir revanche**. Once both players agree, colors switch and a fresh game starts on the same connection. Each player keeps their guidance setting. Returning home closes the connection.
+After a win, loss, draw or resignation, choose **Pedir revanche**. Once both players agree, colors switch and a fresh game starts on the same connection. The shared guidance setting stays the same. Returning home closes the connection.
 
 With guidance on, select a piece to see where it can go. Dots mark open squares and rings mark captures. To castle, move the king two squares toward the rook. When a pawn reaches the last rank, choose its new piece.
 

@@ -21,7 +21,7 @@ function describe(p){
  return labels[types.indexOf(p.toLowerCase())]+' das '+(p===p.toUpperCase()?'brancas':'pretas')
 }
 function render(){
- clearTimeout(timer)
+ clearTimeout(timer);window.stopSolo()
  const hash=location.hash.slice(1)
  const key=Object.hasOwn(states,hash)?hash:'home'
  const state=states[key]
@@ -41,8 +41,9 @@ function render(){
  const count=6
  const progress=current?'<div class="progress">'+Array.from({length:count},(_,i)=>'<i class="'+(i<current?'done':'')+'"></i>').join('')+'</div>':''
  const library=guide?'<div class="library">'+Array.from(types,(p,i)=>`<button aria-label="${labels[i]}" aria-pressed="${guide===i+1}" class="${guide===i+1?'active':''}" data-go="${i?'guide-'+i:'guide'}">${piece(guide===i+1?p:p.toUpperCase())}</button>`).join('')+'</div>':''
- const option=['home','online'].includes(key)?`<label class="connection">Jogar pela internet<input type="checkbox" role="switch" ${key==='online'?'checked':''}></label>`:''
- const head=key.startsWith('online')?defaultHeader.replace(/<svg.*Rede local/,'Internet'):current?defaultHeader.replace(/<svg.*Rede local/, (step?'Treino':'Peças')+' · '+current+' de '+count):defaultHeader
+ const setup=key.replace(/^free-/,'')
+ const option=['create','online','solo'].includes(setup)?`<label class="connection">Modo guiado${setup==='solo'?'':' para os dois'}<input id="guided" type="checkbox" role="switch" ${state.free?'':'checked'}></label>`+(setup==='solo'?'':`<label class="connection">Jogar pela internet<input type="checkbox" role="switch" ${setup==='online'?'checked':''}></label>`):''
+ const head=setup==='solo'?defaultHeader.replace(/<svg.*Rede local/,'Solo'):setup.startsWith('online')?defaultHeader.replace(/<svg.*Rede local/,'Internet'):current?defaultHeader.replace(/<svg.*Rede local/, (step?'Treino':'Peças')+' · '+current+' de '+count):defaultHeader
  document.body.className=current?'lesson':''
  if(state.turn) last=key
  const boardState=['resign','end'].includes(key)?states[last]:state
@@ -63,11 +64,11 @@ function render(){
    return `<div><span>${i+1}.</span><span class="${last&&!b?'latest':''}">${a}</span><strong class="${last&&b?'latest':''}">${b}</strong></div>`
  }).join('')
  const panel=state.turn?
-   player(false)+player(true)+`<section><label class="connection guidance">Modo guiado<input type="checkbox" role="switch" data-go="${state.toggle}" ${state.free?'':'checked'}></label>`+(hint?'<p class="tip">'+hint+'</p>':'')+'<b>Jogadas</b>'+(moves?'<div class="moves">'+moves+'</div>':'<p>Aguardando o primeiro lance.</p>')+'</section><button data-go="resign">Desistir</button>':
+   player(false)+player(true)+`<section>`+(hint?'<p class="tip">'+hint+'</p>':'')+`<b>Jogadas</b><span class="mode">${state.free?'Sem guia':'Com guia'}</span>`+(moves?'<div class="moves">'+moves+'</div>':'<p>Aguardando o primeiro lance.</p>')+'</section><button data-go="resign">Desistir</button>':
    `<div class="copy">${progress}<h1>${state.title}</h1><p>${state.body}</p>${option}<div role="status" class="feedback"></div>${library}${state.field?'<textarea rows="2" aria-label="'+(key==='local-ip'?'IPv4 do Wi-Fi':'Link')+'" placeholder="'+state.field+'">'+(state.field.startsWith('https')?state.field:'')+'</textarea>':''}<div class="actions">${state.actions.map(([label,dest],i)=>`<button class="${i===0&&!['Cancelar','Sair do treino','Conhecer as peças'].includes(label)?'primary':''}" data-go="${dest}">${label}</button>`).join('')}</div></div>`
  main.className=state.turn?'':'setup'
  main.innerHTML=`<aside>${head}${panel}</aside><div class="board" aria-label="Tabuleiro">${board}</div>`
- if(option)main.querySelector('.copy').insertAdjacentHTML('beforeend','<nav class="utilities"><a href="#about">Sobre</a><button data-go="install">↓ Instalar Roque</button></nav>')
+ if(key==="home")main.querySelector('.copy').insertAdjacentHTML('beforeend','<nav class="utilities"><a href="#about">Sobre</a><button data-go="install">↓ Instalar Roque</button></nav>')
  if(state.matrix){
     const bits=state.matrix.map((row,y)=>row.map((bit,x)=>bit?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')
     const code=document.createElement('dialog')
@@ -81,16 +82,19 @@ function render(){
  if(auto[key])timer=setTimeout(()=>location.replace('#'+auto[key]),(key.endsWith('waiting')||key.startsWith('waiting-'))?3200:1500)
 }
 main.onchange=event=>{
- if(event.target.matches('.connection input'))location.hash=event.target.checked?'online':'home'
+ if(!event.target.matches('.connection input'))return
+ const key=location.hash.slice(1).replace(/^free-/,'')
+ location.hash=(main.querySelector('#guided').checked?'':'free-')+(event.target.id==='guided'?key:event.target.checked?'online':'create')
 }
 main.onclick=event=>{
  const button=event.target.closest('[data-go]')
  if(!button)return
  const dest=button.dataset.go
+ if(location.hash.endsWith('solo')&&dest!=='home')return window.startSolo(dest.endsWith('play')?'w':'b',main.querySelector('#guided').checked)
  const input=main.querySelector('textarea')
  if(input&&dest==='ip-invite'&&!input.value.trim()){input.focus();return}
- if(input&&['answer','connecting','online-connecting'].includes(dest)&&!input.value.trim()){
-   location.hash=dest==='answer'?'invalid':'error'
+ if(input&&['join','connecting','online-connecting'].includes(dest.replace(/^free-/,''))&&!input.value.trim()){
+   location.hash=dest==='join'?'invalid':'error'
    return
  }
  location.hash=dest==='back'?last:dest

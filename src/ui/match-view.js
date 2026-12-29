@@ -23,21 +23,16 @@ function history(moves) {
   }
   return '<div class="moves">' + rows.join("") + "</div>";
 }
-function player(me, white, turn, check) {
+function player(me, white, turn, check, computer) {
   const avatar = piece(white ? "p" : "P").replace(
     "<svg",
     '<svg style="background:' + (white ? "white" : "var(--black)") + '"',
   );
-  return `<div class="person ${me ? "me" : "them"}">${avatar}${me ? "Você · " : ""}${white ? "Brancas" : "Pretas"}${me ? '<b class="' + (check ? "alert" : "") + '">' + turn + "</b>" : ""}</div>`;
+  return `<div class="person ${me ? "me" : "them"}">${avatar}${me ? "Você · " : computer ? "Computador · " : ""}${white ? "Brancas" : "Pretas"}${me ? '<b class="' + (check ? "alert" : "") + '">' + turn + "</b>" : ""}</div>`;
 }
 export class MatchView {
   constructor(view) {
     this.view = view;
-  }
-  focusGuidance() {
-    this.view.root
-      .querySelector("[data-action=toggle-guidance]")
-      ?.focus({ preventScroll: true });
   }
   render(
     match,
@@ -96,7 +91,11 @@ export class MatchView {
           "Na revanche, você joga de " +
           (side === "w" ? "pretas." : "brancas.");
         actions.push([
-          invited ? "Aceitar revanche" : "Pedir revanche",
+          match.computer
+            ? "Jogar novamente"
+            : invited
+              ? "Aceitar revanche"
+              : "Pedir revanche",
           "rematch",
         ]);
         if (invited) actions.push(["Recusar", "decline"]);
@@ -114,7 +113,9 @@ export class MatchView {
     if (confirming)
       return this.view.page(
         "Desistir da partida?",
-        "A outra pessoa vence se você confirmar.",
+        match.computer
+          ? "O computador vence se você confirmar."
+          : "A outra pessoa vence se você confirmar.",
         [
           ["Continuar jogando", "resume"],
           ["Confirmar desistência", "resign"],
@@ -124,17 +125,23 @@ export class MatchView {
     if (promotion != null)
       return this.view.page(
         "Promover peão",
-        "Seu peão chegou ao outro lado! Escolha uma peça. A dama oferece mais opções de movimento.",
+        "Escolha uma peça para substituir seu peão.",
         Array.from("qrbn", (p) => [names[p], "promote-" + p]),
         { board: { ...board, hot: [promotion] } },
       );
-    const turn = myTurn ? (check ? "Xeque" : "Sua vez") : "Aguarde";
+    const turn = myTurn
+      ? check
+        ? "Xeque"
+        : "Sua vez"
+      : match.computer
+        ? "Pensando…"
+        : "Aguarde";
     const tips = message || (guided ? this.hint(match, selected) : "");
-    const switcher = `<label class="connection guidance">Modo guiado<input type="checkbox" role="switch" data-action="toggle-guidance" ${guided ? "checked" : ""} aria-describedby="guidance-info"></label><span class="sr-only" id="guidance-info">Mostra dicas e destinos possíveis só para você.</span>`;
+    const mode = guided ? "Com guia" : "Sem guia";
     const panel =
-      player(false, side === "b") +
+      player(false, side === "b", null, false, match.computer) +
       player(true, side === "w", turn, myTurn && check) +
-      `<section>${switcher}${tips ? `<p class="tip" role="status">${tips}</p>` : ""}<b>Jogadas</b>${history(game.history)}</section>` +
+      `<section>${tips ? `<p class="tip" role="status">${tips}</p>` : ""}<b>Jogadas</b><span class="mode">${mode}</span>${history(game.history)}</section>` +
       button("Desistir", "confirm");
     this.view.render(
       panel,
@@ -146,6 +153,7 @@ export class MatchView {
   }
   hint(match, selected) {
     const { game, myTurn } = match;
+    if (!myTurn && match.computer) return "O computador está pensando.";
     if (!myTurn)
       return game.check
         ? "O outro rei está em xeque. Aguarde a defesa."

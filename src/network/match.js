@@ -31,7 +31,8 @@ export class Match {
     }
   }
 
-  constructor(side, transport) {
+  constructor(side, transport, guided = true) {
+    this.guided = guided;
     this.side = side;
     this.transport = transport;
   }

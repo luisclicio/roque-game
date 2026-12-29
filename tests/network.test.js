@@ -18,6 +18,7 @@ test("an answer belongs to a specific offer and never enters the query", () => {
   expect(Invitation.parse(link, "answer", id)).toStrictEqual({
     id,
     online: false,
+    guided: true,
     description,
   });
   for (const bad of ["", "bad", base + "#roque-v1=bad", link.slice(0, -10)])
@@ -197,6 +198,11 @@ test("only online peers use Cloudflare STUN and answers must match the mode", as
   ]);
   const offer = Invitation.parse(await host.host(), "offer");
   expect(offer.online).toBe(true);
+  await expect(
+    host.connect(
+      Invitation.encode(base, offer.id, { type: "answer", sdp }, true, false),
+    ),
+  ).rejects.toThrow(/connection mode/);
   await expect(
     host.connect(Invitation.encode(base, offer.id, { type: "answer", sdp })),
   ).rejects.toThrow(/connection mode/);
