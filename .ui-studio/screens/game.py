@@ -9,7 +9,7 @@ def render(phone):
     for key,state in states.items():
         slug=('phone-' if phone else '')+key
         root=Board((state['title'] or state['turn'])+' · '+slug,slug,
-                   390 if phone else 1200,844 if phone else 800,
+                   390 if phone else 1200,(904 if key=='invite' else 844) if phone else 800,
                    fill=EIXO['panel' if phone else 'page'])
         layout(root,key,state,phone)
 

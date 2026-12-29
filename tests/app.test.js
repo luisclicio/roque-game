@@ -256,3 +256,45 @@ test("internet access requires per-game consent on both invitation paths", async
   host.action("host");
   expect(modes).toStrictEqual([true, true, false]);
 });
+
+test("LAN retries create a fresh peer with an explicitly supplied private IP", async () => {
+  const calls = [];
+  let closed = 0,
+    lost;
+  const ui = mount(base, (_url, events, online) => {
+    lost = events.lost;
+    return {
+      host(address) {
+        calls.push([online, address]);
+        return signal("offer");
+      },
+      close() {
+        closed++;
+      },
+    };
+  });
+  ui.action("host");
+  await tick();
+  ui.action("local-ip");
+  expect(closed).toBe(1);
+  ui.find("#local-ip").value = "8.8.8.8";
+  ui.action("host-ip");
+  expect(ui.root.textContent).toContain("IPv4 privado");
+  expect(calls.length).toBe(1);
+  ui.find("#local-ip").value = "192.168.2.4";
+  ui.action("host-ip");
+  await tick();
+  expect(calls).toStrictEqual([
+    [false, undefined],
+    [false, "192.168.2.4"],
+  ]);
+  expect(ui.root.textContent).toContain("inclui seu IP local");
+  lost();
+  ui.action("local-ip");
+  expect(ui.find("#local-ip").value).toBe("");
+  ui.action("home");
+  ui.action("network");
+  ui.action("host");
+  await tick();
+  expect(ui.find('[data-action="local-ip"]')).toBe(null);
+});

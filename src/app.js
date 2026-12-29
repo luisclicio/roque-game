@@ -1,3 +1,4 @@
+import { isPrivateIPv4 } from "./network/local-address.js";
 import { Peer, NoCandidatesError } from "./network/peer.js";
 import { Invitation } from "./network/signaling.js";
 import { Match } from "./network/match.js";
@@ -61,6 +62,7 @@ export class ChessApp {
     this.peer = this.play = this.invitation = null;
     this.training.reset();
     this.link = "";
+    this.manualAddress = false;
   }
   home() {
     this.reset();
@@ -78,7 +80,22 @@ export class ChessApp {
   lost() {
     if (this.play?.match.game.result) return;
     const online = this.view.online;
+    const waiting = !this.play;
+    const guest = this.guest;
     this.reset();
+    if (waiting) {
+      this.view.page(
+        "A conexão não abriu",
+        guest
+          ? "Peça um novo convite. No mesmo Wi-Fi, quem cria pode usar o IP local. Envie a resposta e volte para esta aba."
+          : "Confiram o acesso à rede local no navegador e mantenham as duas abas abertas. No mesmo Wi-Fi, tente um novo convite com seu IP local.",
+        [
+          ...(guest ? [] : [["Usar IP do Wi-Fi", "local-ip"]]),
+          ["Voltar ao início", "home"],
+        ],
+      );
+      return;
+    }
     this.view.page(
       "Conexão perdida",
       online
@@ -87,7 +104,18 @@ export class ChessApp {
       [["Voltar ao início", "home"]],
     );
   }
-  async prepare(invitation, online = invitation?.online ?? false) {
+  localAddress() {
+    this.reset();
+    this.view.page(
+      "IP deste aparelho",
+      "Nos detalhes do Wi-Fi, procure o endereço IPv4 deste aparelho. O novo convite incluirá esse IP. Compartilhe só com quem está na mesma rede e em quem você confia.",
+      [["Criar convite com IP", "host-ip"], cancel],
+      { address: true },
+    );
+  }
+  async prepare(invitation, online = invitation?.online ?? false, address) {
+    this.guest = Boolean(invitation);
+    this.manualAddress = Boolean(address);
     this.view.online = online;
     const side = invitation ? "b" : "w";
     this.view.page("Preparando o link…", "Mantenha esta aba aberta.", [cancel]);
@@ -111,7 +139,9 @@ export class ChessApp {
         online,
       );
       this.peer = peer;
-      const link = await (invitation ? peer.join(invitation) : peer.host());
+      const link = await (invitation
+        ? peer.join(invitation)
+        : peer.host(address));
       if (this.peer !== peer || this.play) return;
       this.link = link;
       this.share(side);
@@ -120,9 +150,11 @@ export class ChessApp {
       this.reset();
       this.view.page(
         "Não foi possível conectar",
-        error instanceof NoCandidatesError && !online
-          ? "O navegador não encontrou uma conexão local para o jogo. Confira o acesso à rede local ou tente outro navegador."
-          : "Use um navegador com WebRTC, confira a rede e tente gerar outro convite.",
+        address
+          ? "Confira o IPv4 deste aparelho e a permissão de rede local. O navegador precisa disponibilizar um endereço de conexão."
+          : error instanceof NoCandidatesError && !online
+            ? "O navegador não encontrou uma conexão local para o jogo. Confira o acesso à rede local ou tente outro navegador."
+            : "Use um navegador com WebRTC, confira a rede e tente gerar outro convite.",
         [["Voltar ao início", "home"]],
       );
     }
@@ -132,11 +164,18 @@ export class ChessApp {
     this.view.page(
       host ? "Convide alguém" : "Envie a resposta",
       host
-        ? "Envie este link para a outra pessoa. Mantenha esta aba aberta para colar a resposta."
-        : "Envie este link a quem criou a partida. Aguarde aqui até a outra pessoa colar a resposta.",
+        ? this.manualAddress
+          ? "Este convite inclui seu IP local. Envie o novo link e cole a resposta nesta aba."
+          : this.view.online
+            ? "Envie o convite e cole a resposta nesta mesma aba. Algumas redes bloqueiam conexões diretas."
+            : "Envie o convite e cole a resposta nesta mesma aba. Se o Wi-Fi não conectar, tente usar seu IP local."
+        : "Envie a resposta a quem criou a partida e volte para esta aba. A outra pessoa deve colar o link na aba original.",
       [
         [host ? "Copiar convite" : "Copiar resposta", "copy"],
         ...(host ? [["Já tenho a resposta", "answer"]] : []),
+        ...(host && !this.view.online && !this.manualAddress
+          ? [["Usar IP do Wi-Fi", "local-ip"]]
+          : []),
         cancel,
       ],
       { field: host ? "Convite" : "Resposta", output: this.link },
@@ -165,7 +204,11 @@ export class ChessApp {
     } catch {
       return this.view.feedback("Use a resposta completa deste convite.");
     }
-    this.view.page("Conectando…", "Mantenham as duas abas abertas.", [cancel]);
+    this.view.page(
+      "Conectando…",
+      "Voltem às abas do jogo nos dois aparelhos. Se o navegador pedir, permita o acesso à rede local.",
+      [cancel],
+    );
     try {
       await peer.connect(text);
     } catch {
@@ -199,6 +242,16 @@ export class ChessApp {
             event.target.checked,
             event.target.checked ? privacyNotice : localIntro,
           );
+        case "local-ip":
+          return this.localAddress();
+        case "host-ip": {
+          const address = this.root.querySelector("#local-ip").value.trim();
+          if (!isPrivateIPv4(address))
+            return this.view.feedback(
+              "Use o IPv4 privado deste aparelho, como 192.168.1.20. Não use o IP do roteador.",
+            );
+          return this.prepare(null, false, address);
+        }
         case "host":
           return this.prepare(null, this.root.querySelector("#online").checked);
         case "accept":

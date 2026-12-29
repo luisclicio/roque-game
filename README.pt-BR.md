@@ -36,6 +36,8 @@ O jogo começa no modo local. Se estiverem em redes diferentes, ative **Jogar pe
 2. Quem joga de pretas abre o link e escolhe **Aceitar convite**. Também pode colar o link em **Entrar com convite**. Depois, usa **Copiar resposta** e devolve o link inteiro.
 3. Na aba original, quem criou a partida escolhe **Já tenho a resposta**, cola o link recebido e toca em **Conectar**. Se o navegador bloquear a cópia, selecione o texto e copie manualmente.
 
+Se o jogo ficar em **Conectando…** no mesmo Wi-Fi, volte ao início e deixe a internet desligada. Quem cria a partida pode escolher **Criar partida → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.
+
 Toque em uma peça para ver os destinos possíveis. Pontos indicam casas livres e círculos mostram capturas. Para fazer o roque, mova o rei duas casas em direção à torre. Quando um peão chega à última linha, escolha a peça que vai substituí-lo.
 
 | Abertura guiada | Partida | Resultado |

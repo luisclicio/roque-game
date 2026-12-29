@@ -6,6 +6,8 @@ Each browser validates legal moves against its own position. The game supports c
 
 The invitation and answer carry WebRTC session descriptions in URL fragments. They may include connection information. Share only with the intended opponent. Local games use an empty ICE server list. For internet games, the host enables the switch and creates an offer. Guests must confirm before the app creates a peer, including for pasted offers. Both links carry a boolean `online` flag. Only the application configures the STUN endpoint (`stun:stun.cloudflare.com:3478`). No TURN relay or signaling backend is configured. Direct connectivity depends on browser and network settings. The app does not enforce a network boundary or verify player identity.
 
+In LAN mode the host may supply their own private IPv4 address if local mDNS lookup fails. This creates a new peer and replaces mDNS hostnames only in the outgoing offer. The address is shared with the recipient in the URL fragment. It is never saved in application storage. This does not provide a relay or overcome client isolation.
+
 ## Code map
 
 | Location | Responsibility |

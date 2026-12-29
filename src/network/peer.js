@@ -1,3 +1,4 @@
+import { localOffer } from "./local-address.js";
 import { Invitation, PROTOCOL } from "./signaling.js";
 
 export class NoCandidatesError extends Error {}
@@ -57,13 +58,16 @@ export class Peer {
     };
     channel.onerror = channel.onclose = () => this.#fail();
   }
-  async #link() {
+  async #link(address) {
     const rtc = this.#rtc;
     await rtc.setLocalDescription();
     if (rtc.iceGatheringState !== "complete") {
       await new Promise((resolve, reject) => {
+        let settled;
         const finish = () => {
           clearTimeout(timeout);
+          clearTimeout(settled);
+          rtc.onicecandidate = null;
           rtc.onicegatheringstatechange = null;
           this.#cancel = null;
           resolve();
@@ -73,6 +77,15 @@ export class Peer {
           finish();
           reject(Error("Cancelled"));
         };
+        // Don't spend the manual exchange window waiting on a second
+        // interface once STUN has already supplied a public candidate.
+        if (this.#online) {
+          rtc.onicecandidate = ({ candidate }) => {
+            if (!candidate) return finish();
+            if (candidate.type === "srflx" && !settled)
+              settled = setTimeout(finish, 750);
+          };
+        }
         rtc.onicegatheringstatechange = () => {
           if (rtc.iceGatheringState === "complete") finish();
         };
@@ -80,19 +93,19 @@ export class Peer {
     }
     if (!rtc.localDescription?.sdp.includes("a=candidate:"))
       throw new NoCandidatesError("No network candidates");
-    return Invitation.encode(
-      this.url,
-      this.id,
-      rtc.localDescription,
-      this.#online,
-    );
+    const description = address
+      ? localOffer(rtc.localDescription, address)
+      : rtc.localDescription;
+    return Invitation.encode(this.url, this.id, description, this.#online);
   }
-  async host() {
+  async host(address) {
+    if (address && this.#online)
+      throw new Error("Local address requires LAN mode");
     this.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
       n.toString(16).padStart(2, "0"),
     ).join("");
     this.#bind(this.#rtc.createDataChannel(PROTOCOL));
-    return this.#link();
+    return this.#link(address);
   }
   async join(invitation) {
     if (invitation.online !== this.#online)

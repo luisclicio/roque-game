@@ -141,3 +141,11 @@ for key in ('invite','reply','manual','answer','waiting','connecting'):
     state['actions']=[(label,dest if dest=='home' else 'online-'+dest) for label,dest in state['actions']]
     states['online-'+key]=state
 auto.update({'online-waiting':'black','online-connecting':'play'})
+
+# Optional fallback for Wi-Fi networks without local name resolution.
+states['invite']['actions']=[('Copiar convite','reply'),('Já tenho a resposta','manual'),('Usar IP do Wi-Fi','local-ip'),cancel]
+states['invite']['body']='Envie o convite e cole a resposta nesta mesma aba. Se o Wi-Fi não conectar, tente usar seu IP local.'
+screen('local-ip','IP deste aparelho','Use o IPv4 deste aparelho nos detalhes do Wi-Fi. Compartilhe só com quem você conhece na mesma rede.',[('Criar convite com IP','ip-invite'),cancel])
+states['local-ip']['field']='192.168.1.20'
+screen('ip-invite','Convide alguém','Este convite inclui seu IP local. Envie o novo link e cole a resposta nesta aba.',[('Copiar convite','reply'),('Já tenho a resposta','manual'),cancel])
+states['ip-invite']['field']=states['invite']['field']

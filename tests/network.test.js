@@ -191,3 +191,33 @@ test("only online peers use Cloudflare STUN and answers must match the mode", as
   ).rejects.toThrow(/connection mode/);
   host.close();
 });
+
+test("a manual Wi-Fi offer only substitutes local candidate names", async () => {
+  const { localOffer, isPrivateIPv4 } =
+    await import("../src/network/local-address.js");
+  for (const invalid of [
+    "192.168.1.999",
+    "172.32.0.1",
+    "127.0.0.1",
+    "1.1.1.1",
+    "192.168.0.1\r\na=x",
+    "10.0.0.01",
+  ])
+    expect(isPrivateIPv4(invalid)).toBe(false);
+  for (const valid of ["172.16.1.1", "172.31.1.2", "10.0.0.4", "192.168.1.9"])
+    expect(isPrivateIPv4(valid)).toBe(true);
+  const offer = {
+    type: "offer",
+    sdp:
+      sdp +
+      "a=candidate:4 1 udp 100 test.local 4000 typ host generation 0\r\na=ice-ufrag:xyz\r\n",
+  };
+  const result = localOffer(offer, "192.168.1.8");
+  expect(result.sdp).toBe(offer.sdp.replace("test.local", "192.168.1.8"));
+  expect(offer.sdp).toContain("test.local");
+  expect(() => localOffer(offer, "8.8.8.8")).toThrow();
+  expect(() =>
+    localOffer({ ...offer, type: "answer" }, "192.168.1.8"),
+  ).toThrow();
+  expect(() => localOffer({ type: "offer", sdp }, "192.168.1.8")).toThrow();
+});

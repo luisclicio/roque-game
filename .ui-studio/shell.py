@@ -121,7 +121,7 @@ def layout(root,key,state,phone):
             b+=18
         label=txt(a,b,l,44,state['title'],27 if phone else 23,danger if key in ('lost','error','invalid') else ink,'b')
         if key in auto: go(label,auto[key])
-        consent=key in ('online','online-join')
+        consent=key in ('online','online-join','local-ip','invite')
         txt(a,b+46,l,88 if consent else 72,state['body'],15 if consent else 16,dim,'r')
         if key in ('home','online'):
             active=key=='online'
@@ -131,6 +131,7 @@ def layout(root,key,state,phone):
             box(a+l-(21 if active else 39),top+13,18,18,black,9)
             go(box(a,top,l,44),'home' if active else 'online')
             b=top-90
+        if key in ('invite','local-ip'): b+=12
         if state.get('field'):
             box(a,b+126,l,48,black,8,line)
             txt(a+14,b+126,l-28,48,state['field'],13,dim)

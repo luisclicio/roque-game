@@ -29,14 +29,16 @@ export class View {
     title,
     description,
     actions = [],
-    { board = { pos: initial }, field, output, connectionOption } = {},
+    { board = { pos: initial }, field, output, connectionOption, address } = {},
   ) {
     const option = connectionOption
       ? `<label class="connection">Jogar pela internet<input id="online" type="checkbox" role="switch" data-action="network" aria-describedby="connection-info" autocomplete="off"></label>`
       : "";
-    const input = field
-      ? `<textarea aria-label="${field}" placeholder="${field}" rows="3" spellcheck="false" ${output ? "readonly" : ""}></textarea>`
-      : "";
+    const input = address
+      ? `<label for="local-ip">IPv4 do Wi-Fi</label><input id="local-ip" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="192.168.1.20" maxlength="15">`
+      : field
+        ? `<textarea aria-label="${field}" placeholder="${field}" rows="3" spellcheck="false" ${output ? "readonly" : ""}></textarea>`
+        : "";
     this.render(
       `<div class="copy"><h1>${title}</h1><p id="connection-info">${description}</p>${option}${input}<div class="feedback" role="status"></div><div class="actions">${actions.map(([label, action], i) => button(label, action, i === 0 && (action !== "home" || actions.length === 1))).join("")}</div></div>`,
       board,

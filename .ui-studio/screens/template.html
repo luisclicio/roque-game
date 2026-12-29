@@ -55,7 +55,7 @@ function render(){
  }).join('')
  const panel=state.turn?
    player(false)+player(true)+'<section>'+(hint?'<p class="tip">'+hint+'</p>':'')+'<b>Jogadas</b>'+(moves?'<div class="moves">'+moves+'</div>':'<p>Aguardando o primeiro lance.</p>')+'</section><button data-go="resign">Desistir</button>':
-   `<div class="copy">${progress}<h1>${state.title}</h1><p>${state.body}</p>${option}<div role="status" class="feedback"></div>${library}${state.field?'<textarea rows="2" aria-label="Link" placeholder="'+state.field+'">'+(state.field.startsWith('https')?state.field:'')+'</textarea>':''}<div class="actions">${state.actions.map(([label,dest],i)=>`<button class="${i===0&&!['Cancelar','Sair do treino','Conhecer as peças'].includes(label)?'primary':''}" data-go="${dest}">${label}</button>`).join('')}</div></div>`
+   `<div class="copy">${progress}<h1>${state.title}</h1><p>${state.body}</p>${option}<div role="status" class="feedback"></div>${library}${state.field?'<textarea rows="2" aria-label="'+(key==='local-ip'?'IPv4 do Wi-Fi':'Link')+'" placeholder="'+state.field+'">'+(state.field.startsWith('https')?state.field:'')+'</textarea>':''}<div class="actions">${state.actions.map(([label,dest],i)=>`<button class="${i===0&&!['Cancelar','Sair do treino','Conhecer as peças'].includes(label)?'primary':''}" data-go="${dest}">${label}</button>`).join('')}</div></div>`
  main.className=state.turn?'':'setup'
  main.innerHTML=`<aside>${head}${panel}</aside><div class="board" aria-label="Tabuleiro">${board}</div>`
  if(auto[key])timer=setTimeout(()=>location.replace('#'+auto[key]),key.endsWith('waiting')?3200:1500)
@@ -68,6 +68,7 @@ main.onclick=event=>{
  if(!button)return
  const dest=button.dataset.go
  const input=main.querySelector('textarea')
+ if(input&&dest==='ip-invite'&&!input.value.trim()){input.focus();return}
  if(input&&button.classList.contains('primary')&&!input.value.trim()){
    location.hash=dest==='answer'?'invalid':'error'
    return

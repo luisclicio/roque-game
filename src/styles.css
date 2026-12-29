@@ -357,6 +357,10 @@ header {
     font-size: 14px;
   }
 }
+#local-ip {
+  margin-top: 8px;
+}
+#local-ip,
 textarea {
   display: block;
   width: 100%;
@@ -479,6 +483,10 @@ button:not(.cell):focus-visible {
 .moves .latest {
   padding: 6px;
 }
+#local-ip {
+  margin-top: 8px;
+}
+#local-ip,
 textarea {
   overflow-wrap: anywhere;
 }

@@ -36,6 +36,8 @@ Local play is the default. For different networks, switch on **Jogar pela intern
 2. Black opens the link and chooses **Aceitar convite**, or pastes it under **Entrar com convite**. Choose **Copiar resposta** and send the full reply back.
 3. In the original tab, White selects **Já tenho a resposta**, pastes the reply and chooses **Conectar**. If copying is unavailable, select and copy the text manually.
 
+If the connection stalls on the same Wi-Fi, leave internet play off. The host can choose **Criar partida → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.
+
 Select a piece to see where it can go. Dots mark open squares and rings mark captures. To castle, move the king two squares toward the rook. When a pawn reaches the last rank, choose its new piece.
 
 | Guided opening | Game | Result |
