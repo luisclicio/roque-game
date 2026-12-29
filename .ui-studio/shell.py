@@ -92,6 +92,7 @@ def layout(root,key,state,phone):
         box(16,68,358,1,line)
     else:
         box(0,0,316,800,panel)
+        box(315,0,1,800,line)
         brand(28,32)
         network(28,78)
         box(28,132,260,1,line)

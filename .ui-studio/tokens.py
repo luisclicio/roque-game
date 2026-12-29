@@ -31,6 +31,6 @@ SHADOWS = {
 # Words the kit writes by itself, in the product's language.
 LABELS = {'cancel': 'Cancelar', 'save': 'Salvar', 'close': 'Fechar'}
 
-EIXO = dict(page='#101619',panel='#192127',ink='#FFFFFF',dim='#AFBCC6',
+EIXO = dict(page='#192127',panel='#192127',ink='#FFFFFF',dim='#AFBCC6',
             accent='#C1FA60',light='#F8FAFA',dark='#9CA9AF',line='#354149',
             black='#141A1D',danger='#FF968C')

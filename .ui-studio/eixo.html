@@ -10,7 +10,7 @@ body {
     500 15px Inter,
     system-ui,
     sans-serif;
-  background: var(--page);
+  background: var(--panel);
   color: var(--ink);
 }
 main {
@@ -160,7 +160,6 @@ button:not(.cell) {
   cursor: pointer;
 }
 :root {
-  --page: #101619;
   --panel: #192127;
   --ink: #ffffff;
   --dim: #afbcc6;
@@ -234,6 +233,7 @@ header {
     grid-template-rows: auto auto auto 1fr auto;
     gap: 28px;
     background: var(--panel);
+    border-right: 1px solid var(--line);
     padding: 32px 28px;
   }
   .setup aside {
