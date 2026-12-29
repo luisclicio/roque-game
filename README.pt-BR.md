@@ -6,7 +6,7 @@
 
 <p align="center">
   Xadrez para duas pessoas na rede local ou pela internet, com um treino para aprender no seu ritmo.<br>
-  <a href="#como-rodar"><b>Rodar o jogo</b></a> · <a href="README.md">Read in English</a>
+  <a href="https://luisclicio.github.io/roque-game/"><b>Jogar Roque</b></a> · <a href="#como-rodar">Rodar localmente</a> · <a href="README.md">Read in English</a>
 </p>
 
 ![Partida no computador depois que as pretas movem o cavalo para f6](docs/screenshots/desktop.png)
@@ -75,7 +75,7 @@ Consulte as [notas técnicas](docs/development.md) para entender as regras de em
 
 ## Publicação
 
-Publique apenas `index.html`, `styles.css`, `LICENSE` e `src/`, mantendo a estrutura de pastas. Para usar o GitHub Pages, escolha GitHub Actions como origem e execute manualmente o fluxo [Publish Roque](.github/workflows/pages.yml).
+Publique apenas `index.html`, `styles.css`, `LICENSE` e `src/`, mantendo a estrutura de pastas. Com o GitHub Actions como origem do Pages, o fluxo [Publish Roque](.github/workflows/pages.yml) publica o jogo a cada push na `main`. Também é possível executá-lo manualmente.
 
 ## Licença
 

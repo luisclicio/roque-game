@@ -6,7 +6,7 @@
 
 <p align="center">
   Chess for two people on a local network or over the internet, with a place to learn your first moves on your own.<br>
-  <a href="#run-it"><b>Run the game</b></a> · <a href="README.pt-BR.md">Leia em português</a>
+  <a href="https://luisclicio.github.io/roque-game/"><b>Play Roque</b></a> · <a href="#run-it">Run locally</a> · <a href="README.pt-BR.md">Leia em português</a>
 </p>
 
 ![A game on a computer after Black moves the knight to f6](docs/screenshots/desktop.png)
@@ -83,7 +83,7 @@ The browser tests and screenshots use Bash and [agent-browser](https://github.co
 
 ## Publishing
 
-Publish only `index.html`, `styles.css`, `LICENSE` and `src/`, preserving their relative paths. To use GitHub Pages, set the Pages source to GitHub Actions and run [Publish Roque](.github/workflows/pages.yml) manually.
+Publish only `index.html`, `styles.css`, `LICENSE` and `src/`, preserving their relative paths. With GitHub Actions selected as the Pages source, [Publish Roque](.github/workflows/pages.yml) deploys every push to `main`. You can also run it manually.
 
 ## License
 
