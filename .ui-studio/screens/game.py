@@ -21,5 +21,5 @@ def export():
     data=json.dumps([states,pieces,extras,auto],ensure_ascii=False)
     import subprocess
     trainer=subprocess.check_output(['bun','build','screens/preview.js','--format=iife','--minify'],text=True)
-    source=source.replace('/*TRAINER*/',trainer).replace('/*STYLE*/',Path('../styles.css').read_text())
+    source=source.replace('/*TRAINER*/',trainer).replace('/*STYLE*/',Path('../src/styles.css').read_text())
     Path('eixo.html').write_text(source.replace('/*DATA*/',data).replace('/*COLORS*/',palette))

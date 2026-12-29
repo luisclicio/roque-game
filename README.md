@@ -83,7 +83,7 @@ The browser tests and screenshots use Bash and [agent-browser](https://github.co
 
 ## Publishing
 
-Publish only `index.html`, `styles.css`, `LICENSE` and `src/`, preserving their relative paths. With GitHub Actions selected as the Pages source, [Publish Roque](.github/workflows/pages.yml) deploys every push to `main`. You can also run it manually.
+Publish the contents of `src/` at the site root and include `LICENSE` alongside `index.html`. With GitHub Actions selected as the Pages source, [Publish Roque](.github/workflows/pages.yml) deploys every push to `main`. You can also run it manually.
 
 ## License
 

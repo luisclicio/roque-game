@@ -15,7 +15,7 @@ Abra [a prévia local](eixo.html). O HTML é independente. Abaixo de 960 px os j
 - [Xeque](eixo.html#check) permite selecionar o cavalo de b8 e tocar em c6 para bloquear o ataque. [Promoção](eixo.html#promote) apresenta as quatro opções.
 - [Vitória](eixo.html#mate), [derrota](eixo.html#defeat), [empate](eixo.html#draw), [perda de conexão](eixo.html#lost), [convite inválido](eixo.html#invalid) e [resposta inválida](eixo.html#error) são entradas independentes.
 
-As transições de conexão e resposta são temporizadas no HTML. Na prancha clique nos títulos de espera e conexão ou no indicador Aguarde após e4 e no início das pretas. Os exemplos de lances terminam em posições fixas. A prévia simula a cópia e a troca dos links. O jogo em index.html usa WebRTC e valida os lances. No mockup, as partidas de rede e os campos de convite são demonstrações. O treino HTML usa os mesmos componentes e regras do jogo. As pranchas ilustram os caminhos principais e não representam todas as combinações de ajuda, seleção ou teclado.
+As transições de conexão e resposta são temporizadas no HTML. Na prancha clique nos títulos de espera e conexão ou no indicador Aguarde após e4 e no início das pretas. Os exemplos de lances terminam em posições fixas. A prévia simula a cópia e a troca dos links. O jogo em src/index.html usa WebRTC e valida os lances. No mockup, as partidas de rede e os campos de convite são demonstrações. O treino HTML usa os mesmos componentes e regras do jogo. As pranchas ilustram os caminhos principais e não representam todas as combinações de ajuda, seleção ou teclado.
 
 ## References
 
@@ -30,7 +30,7 @@ As transições de conexão e resposta são temporizadas no HTML. Na prancha cli
 
 ## Geração
 
-Na raiz, execute `./.ui-studio/build.sh` com Python 3, Bun e o executável de design configurado no ambiente. Use `--no-render` para gerar apenas a cena, os links e o HTML. Edite tokens.py, shell.py e screens/ (states.py para os fluxos, art.py para peças e template.html para o navegador). O arquivo practice.mjs exporta as posições do treino de src/training/. O build incorpora preview.js e styles.css ao HTML independente. As imagens em previews/ e eixo.html são geradas. Consulte build/unlinked.txt para destinos pendentes.
+Na raiz, execute `./.ui-studio/build.sh` com Python 3, Bun e o executável de design configurado no ambiente. Use `--no-render` para gerar apenas a cena, os links e o HTML. Edite tokens.py, shell.py e screens/ (states.py para os fluxos, art.py para peças e template.html para o navegador). O arquivo practice.mjs exporta as posições do treino de src/training/. O build incorpora preview.js e src/styles.css ao HTML independente. As imagens em previews/ e eixo.html são geradas. Consulte build/unlinked.txt para destinos pendentes.
 
 ## Primeira partida
 

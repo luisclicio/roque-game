@@ -75,7 +75,7 @@ Consulte as [notas técnicas](docs/development.md) para entender as regras de em
 
 ## Publicação
 
-Publique apenas `index.html`, `styles.css`, `LICENSE` e `src/`, mantendo a estrutura de pastas. Com o GitHub Actions como origem do Pages, o fluxo [Publish Roque](.github/workflows/pages.yml) publica o jogo a cada push na `main`. Também é possível executá-lo manualmente.
+Publique o conteúdo de `src/` na raiz do site e inclua `LICENSE` ao lado de `index.html`. Com o GitHub Actions como origem do Pages, o fluxo [Publish Roque](.github/workflows/pages.yml) publica o jogo a cada push na `main`. Também é possível executá-lo manualmente.
 
 ## Licença
 

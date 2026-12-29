@@ -7,8 +7,8 @@
     "play": "bun scripts/serve.js",
     "test": "bun test",
     "test:browser": "bash tests/browser.sh",
-    "format": "bun --bun prettier --write src tests scripts styles.css index.html package.json",
-    "check": "bun --bun prettier --check src tests scripts styles.css index.html package.json",
+    "format": "bun --bun prettier --write src tests scripts package.json",
+    "check": "bun --bun prettier --check src tests scripts package.json",
     "test:browser:simulated": "bash tests/browser.sh --simulated",
     "screenshots": "bash docs/screenshots.sh",
     "mockups": "bash .ui-studio/build.sh"
