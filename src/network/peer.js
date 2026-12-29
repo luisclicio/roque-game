@@ -10,6 +10,7 @@ export class Peer {
   #channel;
   #timer;
   #closed = false;
+  #recovering = false;
   #cancel;
   constructor(url, events, online = false) {
     this.url = url;
@@ -21,19 +22,27 @@ export class Peer {
     this.#rtc.onconnectionstatechange = () => {
       const state = this.#rtc.connectionState;
       if (state === "failed" || state === "closed") this.#fail();
-      if (state === "disconnected") this.#deadline(12000);
-      if (state === "connected" && this.#channel?.readyState === "open")
+      if (this.#closed || this.#channel?.readyState !== "open") return;
+      if (state === "disconnected" && !this.#recovering) {
+        this.#recovering = true;
+        this.#deadline(30000);
+        this.events.recovering?.(true);
+      }
+      if (state === "connected" && this.#recovering) {
+        this.#recovering = false;
         clearTimeout(this.#timer);
+        this.events.recovering?.(false);
+      }
     };
   }
   #deadline(ms) {
     clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => this.#fail(), ms);
+    this.#timer = setTimeout(() => this.#fail("timeout"), ms);
   }
-  #fail() {
+  #fail(reason) {
     if (this.#closed) return;
     this.close();
-    this.events.lost();
+    this.events.lost(reason);
   }
   #bind(channel) {
     if (this.#closed || this.#channel || channel.label !== PROTOCOL) {
@@ -113,7 +122,10 @@ export class Peer {
     this.id = invitation.id;
     this.#rtc.ondatachannel = (event) => this.#bind(event.channel);
     await this.#rtc.setRemoteDescription(invitation.description);
-    return this.#link();
+    const response = await this.#link();
+    if (!this.#closed && this.#channel?.readyState !== "open")
+      this.#deadline(120000);
+    return response;
   }
   async connect(answer) {
     const { description, online } = Invitation.parse(answer, "answer", this.id);

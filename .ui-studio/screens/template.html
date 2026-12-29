@@ -58,6 +58,16 @@ function render(){
    `<div class="copy">${progress}<h1>${state.title}</h1><p>${state.body}</p>${option}<div role="status" class="feedback"></div>${library}${state.field?'<textarea rows="2" aria-label="'+(key==='local-ip'?'IPv4 do Wi-Fi':'Link')+'" placeholder="'+state.field+'">'+(state.field.startsWith('https')?state.field:'')+'</textarea>':''}<div class="actions">${state.actions.map(([label,dest],i)=>`<button class="${i===0&&!['Cancelar','Sair do treino','Conhecer as peças'].includes(label)?'primary':''}" data-go="${dest}">${label}</button>`).join('')}</div></div>`
  main.className=state.turn?'':'setup'
  main.innerHTML=`<aside>${head}${panel}</aside><div class="board" aria-label="Tabuleiro">${board}</div>`
+ if(state.matrix){
+    const bits=state.matrix.map((row,y)=>row.map((bit,x)=>bit?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')
+    const code=document.createElement('dialog')
+    code.className='qr'
+    code.innerHTML=main.querySelector('.copy').innerHTML
+    code.querySelector('.actions').insertAdjacentHTML('beforebegin','<svg width="80%" viewBox="0 0 '+state.matrix.length+' '+state.matrix.length+'" style="background:white">'+bits+'</svg>')
+    main.append(code)
+    code.showModal()
+    code.oncancel=()=>location.hash=state.actions.at(-1)[1]
+ }
  if(auto[key])timer=setTimeout(()=>location.replace('#'+auto[key]),key.endsWith('waiting')?3200:1500)
 }
 main.onchange=event=>{
@@ -69,7 +79,7 @@ main.onclick=event=>{
  const dest=button.dataset.go
  const input=main.querySelector('textarea')
  if(input&&dest==='ip-invite'&&!input.value.trim()){input.focus();return}
- if(input&&button.classList.contains('primary')&&!input.value.trim()){
+ if(input&&['answer','connecting','online-connecting'].includes(dest)&&!input.value.trim()){
    location.hash=dest==='answer'?'invalid':'error'
    return
  }

@@ -143,6 +143,22 @@
     {
       "name": "Celular · Convite pela internet",
       "start": "phone-online-join"
+    },
+    {
+      "name": "Mesa · Diagnóstico",
+      "start": "failed"
+    },
+    {
+      "name": "Mesa · Reconexão",
+      "start": "recover"
+    },
+    {
+      "name": "Celular · Diagnóstico",
+      "start": "phone-failed"
+    },
+    {
+      "name": "Celular · Reconexão",
+      "start": "phone-recover"
     }
   ]
 }

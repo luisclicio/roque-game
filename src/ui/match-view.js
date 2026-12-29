@@ -34,7 +34,7 @@ export class MatchView {
   constructor(view) {
     this.view = view;
   }
-  render(match, { selected, promotion, confirming, message }) {
+  render(match, { recovering, selected, promotion, confirming, message }) {
     const { game, side, myTurn } = match;
     const { position, check, result, moves } = game;
     const last = game.history.at(-1);
@@ -75,6 +75,13 @@ export class MatchView {
           : reasons[result.reason];
       return this.view.page(title, body, [["Nova partida", "home"]], { board });
     }
+    if (recovering)
+      return this.view.page(
+        "Reconectando…",
+        "A partida está pausada. Confira sua rede e mantenha esta aba aberta. O jogo volta sozinho se a conexão se recuperar em até 30 segundos.",
+        [],
+        { board },
+      );
     if (confirming)
       return this.view.page(
         "Desistir da partida?",

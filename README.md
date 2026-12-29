@@ -13,7 +13,7 @@
 
 One player sends an invitation. The other sends a link back. Once the browsers connect, each player sees their own pieces at the bottom of the board. There is no clock, account or game server. The interface is in Brazilian Portuguese.
 
-Roque runs on plain HTML, CSS and JavaScript. It needs no build step or runtime packages.
+Roque runs on plain HTML, CSS and JavaScript. The static files include the [QR reader and generator](src/vendor/qr/LICENSE-MIT). No build or external QR service is needed.
 
 ## Learn to play
 
@@ -32,11 +32,21 @@ Choose **Aprender a jogar**. Try moving any white pawn, then learn how a pawn ca
 
 Local play is the default. For different networks, switch on **Jogar pela internet** before creating a game. The guest must choose **Aceitar e ativar internet**. Each browser contacts [Cloudflare STUN](https://developers.cloudflare.com/realtime/turn/) only when its player creates or accepts an online game. Cloudflare sees your public IP and your opponent may see it too. Some networks block direct connections. Roque has no TURN relay. Returning home switches internet play off.
 
+### Nearby devices
+
+1. Open Roque on both devices. White chooses **Criar partida → Mostrar QR Code**.
+2. Black chooses **Entrar com convite → Ler QR Code**, scans the invitation and accepts it. Choose **Mostrar QR Code** to display the reply.
+3. White taps **Ler resposta** on the original invitation and scans the reply. Keep both tabs open.
+
+Camera access requires HTTPS or localhost and permission. Roque reads the frames on the device and stops the camera when the scanner closes. Share codes only with your opponent.
+
+### By link
+
 1. Open the same site on both devices. White chooses **Criar partida** or **Criar partida pela internet**, copies the invitation and sends it privately. Keep the original tab open.
 2. Black opens the link and chooses **Aceitar convite**, or pastes it under **Entrar com convite**. Choose **Copiar resposta** and send the full reply back.
 3. In the original tab, White selects **Já tenho a resposta**, pastes the reply and chooses **Conectar**. If copying is unavailable, select and copy the text manually.
 
-If the connection stalls on the same Wi-Fi, leave internet play off. The host can choose **Criar partida → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.
+During a brief interruption, the board pauses for up to 30 seconds and resumes if WebRTC recovers. Closing a tab or losing the channel ends the session. If local setup fails, the host can choose **Opções avançadas → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.
 
 Select a piece to see where it can go. Dots mark open squares and rings mark captures. To castle, move the king two squares toward the rook. When a pawn reaches the last rank, choose its new piece.
 

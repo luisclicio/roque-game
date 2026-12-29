@@ -64,6 +64,22 @@ def layout(root,key,state,phone):
         network(28,78)
         box(28,132,260,1,line)
         x,y,d=422,64,672
+    if state.get('matrix'):
+        matrix=state['matrix']
+        size=10 if phone else 14
+        width=len(matrix)*size
+        left=(w-width)/2
+        top=210 if phone else 182
+        box(0,0,w,844 if phone else 800,panel)
+        txt(left,top-110,width,38,state['title'],24,ink,'b','center')
+        txt(left,top-74,width,68,state['body'],15,dim,'r','center')
+        box(left,top,width,width,ink,8)
+        for row,bits in enumerate(matrix):
+            for col,bit in enumerate(bits):
+                if bit: box(left+size*col,top+size*row,size,size,black)
+        for j,(name,dest) in enumerate(state['actions']):
+            button(left,top+width+18+j*54,width,name,dest,j==0 and len(state['actions'])>1)
+        return
     if step:
         a,l=(16,358) if phone else (28,260)
         y=186 if phone else y

@@ -13,7 +13,7 @@
 
 Uma pessoa envia o convite. A outra devolve um link. Quando os navegadores se conectam, cada pessoa vê as próprias peças na parte de baixo do tabuleiro. Dá para jogar no celular ou no computador, sem relógio, cadastro ou servidor de partidas.
 
-Feito com HTML, CSS e JavaScript puros. O jogo dispensa compilação e bibliotecas externas.
+Feito com HTML, CSS e JavaScript puros. O [leitor e gerador de QR](src/vendor/qr/LICENSE-MIT) acompanha o site. Não é preciso compilar o jogo nem contratar um serviço de QR.
 
 ## Aprender a jogar
 
@@ -32,11 +32,21 @@ Comece com qualquer peão branco. Depois, descubra por que ele anda para a frent
 
 O jogo começa no modo local. Se estiverem em redes diferentes, ative **Jogar pela internet** antes de criar a partida. Quem receber o convite precisa escolher **Aceitar e ativar internet**. Cada navegador consulta o [STUN da Cloudflare](https://developers.cloudflare.com/realtime/turn/) apenas ao criar ou aceitar uma partida pela internet. A Cloudflare verá seu IP público e a outra pessoa também poderá vê-lo. Algumas redes bloqueiam a conexão direta. O Roque não usa retransmissão por TURN. Ao voltar ao início, a opção fica desligada novamente.
 
+### Aparelhos próximos
+
+1. Abram o Roque nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Mostrar QR Code**.
+2. Quem joga de pretas escolhe **Entrar com convite → Ler QR Code**, lê o convite e aceita. Depois, toca em **Mostrar QR Code** para exibir a resposta.
+3. Na aba original, quem criou a partida toca em **Ler resposta** e aponta a câmera para o segundo código.
+
+A câmera precisa de HTTPS ou localhost e de permissão. O Roque lê as imagens no próprio aparelho e desliga a câmera ao fechar o leitor. Mostre os códigos apenas à outra pessoa.
+
+### Por link
+
 1. Abram o mesmo site nos dois aparelhos. Quem joga de brancas escolhe **Criar partida** ou **Criar partida pela internet**, copia o convite e envia para a outra pessoa. Mantenha essa aba aberta.
 2. Quem joga de pretas abre o link e escolhe **Aceitar convite**. Também pode colar o link em **Entrar com convite**. Depois, usa **Copiar resposta** e devolve o link inteiro.
 3. Na aba original, quem criou a partida escolhe **Já tenho a resposta**, cola o link recebido e toca em **Conectar**. Se o navegador bloquear a cópia, selecione o texto e copie manualmente.
 
-Se o jogo ficar em **Conectando…** no mesmo Wi-Fi, volte ao início e deixe a internet desligada. Quem cria a partida pode escolher **Criar partida → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.
+Durante uma queda breve, o jogo pausa por até 30 segundos e continua se o WebRTC recuperar a conexão. Fechar a aba ou perder o canal encerra a sessão. Se a conexão inicial pela rede local falhar, quem criou a partida pode escolher **Opções avançadas → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.
 
 Toque em uma peça para ver os destinos possíveis. Pontos indicam casas livres e círculos mostram capturas. Para fazer o roque, mova o rei duas casas em direção à torre. Quando um peão chega à última linha, escolha a peça que vai substituí-lo.
 

@@ -108,6 +108,7 @@ test("peer waits for ICE gathering, serializes messages and closes on invalid da
   const events = [];
   const peer = new Peer(base, {
     open: () => events.push("open"),
+    recovering: (paused) => events.push(paused),
     message: (v) => events.push(v),
     lost: () => events.push("lost"),
   });
@@ -117,10 +118,20 @@ test("peer waits for ICE gathering, serializes messages and closes on invalid da
   );
   expect(rtc.remote.type).toBe("answer");
   rtc.channel.onopen();
+  for (const state of ["disconnected", "disconnected", "connected"]) {
+    rtc.connectionState = state;
+    rtc.onconnectionstatechange();
+  }
   peer.send({ type: "resign" });
   rtc.channel.onmessage({ data: rtc.channel.sent });
   rtc.channel.onmessage({ data: "bad" });
-  expect(events).toStrictEqual(["open", { type: "resign" }, "lost"]);
+  expect(events).toStrictEqual([
+    "open",
+    true,
+    false,
+    { type: "resign" },
+    "lost",
+  ]);
   expect(rtc.closed).toBeTruthy();
 });
 
@@ -220,4 +231,29 @@ test("a manual Wi-Fi offer only substitutes local candidate names", async () => 
     localOffer({ ...offer, type: "answer" }, "192.168.1.8"),
   ).toThrow();
   expect(() => localOffer({ type: "offer", sdp }, "192.168.1.8")).toThrow();
+});
+
+test("QR links round-trip both descriptions and reject excessive inflation", async () => {
+  const { QrLink } = await import("../src/network/qr-link.js");
+  for (const type of ["offer", "answer"]) {
+    const raw = Invitation.encode(
+      base,
+      "e".repeat(32),
+      { type, sdp: sdp.repeat(8) },
+      true,
+    );
+    const compact = await QrLink.compact(raw);
+    expect(compact.length).toBeLessThan(raw.length);
+    expect(Invitation.parse(await QrLink.expand(compact), type)).toStrictEqual(
+      Invitation.parse(raw, type),
+    );
+    expect(await QrLink.expand(raw)).toBe(raw);
+  }
+  const invalid = await QrLink.compact(
+    Invitation.encode(base, "e".repeat(32), {
+      type: "offer",
+      sdp: sdp.repeat(800),
+    }),
+  );
+  await expect(QrLink.expand(invalid)).rejects.toThrow("Invalid link size");
 });

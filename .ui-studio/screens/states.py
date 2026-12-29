@@ -143,9 +143,25 @@ for key in ('invite','reply','manual','answer','waiting','connecting'):
 auto.update({'online-waiting':'black','online-connecting':'play'})
 
 # Optional fallback for Wi-Fi networks without local name resolution.
-states['invite']['actions']=[('Copiar convite','reply'),('Já tenho a resposta','manual'),('Usar IP do Wi-Fi','local-ip'),cancel]
-states['invite']['body']='Envie o convite e cole a resposta nesta mesma aba. Se o Wi-Fi não conectar, tente usar seu IP local.'
 screen('local-ip','IP deste aparelho','Use o IPv4 deste aparelho nos detalhes do Wi-Fi. Compartilhe só com quem você conhece na mesma rede.',[('Criar convite com IP','ip-invite'),cancel])
 states['local-ip']['field']='192.168.1.20'
 screen('ip-invite','Convide alguém','Este convite inclui seu IP local. Envie o novo link e cole a resposta nesta aba.',[('Copiar convite','reply'),('Já tenho a resposta','manual'),cancel])
 states['ip-invite']['field']=states['invite']['field']
+
+# Demonstration codes contain only a preview label. No camera or live peer.
+matrix=json.loads(subprocess.check_output(['bun','-e','import qr from "../src/vendor/qr/index.js"; console.log(JSON.stringify(qr("Roque Demo","raw",{border:4})))']))
+screen('failed','Não foi possível conectar','Confiram o Wi-Fi e o acesso à rede local nos dois aparelhos.',[('Criar novo convite','invite'),('Opções avançadas','advanced'),('Voltar ao início','home')])
+screen('advanced','Opções avançadas','Se os aparelhos não se encontram no mesmo Wi-Fi, tente o IP local de quem cria.',[('Usar IP do Wi-Fi','local-ip'),cancel])
+screen('recover','Reconectando…','A partida está pausada. O jogo volta se a conexão se recuperar em até 30 segundos.',pos=position)
+auto['recover']='match'
+states['paste'].update(body='Leia o QR Code ou cole o link de quem criou a partida.',actions=[('Ler QR Code','scan-invite'),('Gerar resposta','answer'),cancel])
+screen('scan-invite','Ler convite','Enquadre o código inteiro. A imagem fica neste aparelho.',[('Simular leitura','join'),('Usar link','paste')])
+for pre in ('','online-'):
+    states[pre+'invite'].update(body='Mostre o QR Code ou envie o link. Depois, receba a resposta nesta aba.',actions=[('Mostrar QR Code',pre+'qr'),('Copiar convite',pre+'reply'),('Já tenho a resposta',pre+'manual'),cancel])
+    states[pre+'answer'].update(body='Mostre o QR Code ou envie a resposta a quem criou a partida. Aguarde nesta aba.',actions=[('Mostrar QR Code',pre+'qr-answer'),('Copiar resposta',pre+'waiting'),cancel])
+    states[pre+'manual'].update(title='Receba a resposta',body='Leia o QR Code da outra pessoa ou cole o link que ela enviou de volta.',actions=[('Ler QR Code',pre+'scan-answer'),('Conectar',pre+'connecting'),('Ver convite',pre+'invite'),cancel])
+    screen(pre+'qr','Seu convite','No outro aparelho, escolha Entrar com convite e Ler QR Code.',[('Ler resposta',pre+'scan-answer'),('Voltar ao link',pre+'invite')])
+    screen(pre+'qr-answer','Sua resposta','Quem criou a partida deve ler este código na aba original do Roque.',[('Voltar ao link',pre+'answer')])
+    screen(pre+'scan-answer','Ler resposta','Enquadre o código inteiro. A imagem fica neste aparelho.',[('Simular leitura',pre+'connecting'),('Usar link',pre+'manual')])
+    for suffix in ('qr','qr-answer'): states[pre+suffix]['matrix']=matrix
+states['ip-invite']['actions']=states['invite']['actions']

@@ -754,3 +754,48 @@ button.cell {
     display: none;
   }
 }
+dialog.qr {
+  width: min(476px, 96vw);
+  max-width: none;
+  max-height: 95svh;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(12px, 3vw, 24px);
+  text-align: center;
+}
+.qr::backdrop {
+  background: rgb(5 10 14 / 80%);
+}
+.qr h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.qr p {
+  margin: 10px auto 16px;
+}
+.qr img,
+.qr video {
+  width: min(100%, 54svh);
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--black);
+}
+.qr img {
+  image-rendering: pixelated;
+}
+
+@media (max-width: 959px) and (orientation: portrait) {
+  .setup:has(textarea) .board {
+    max-width: 32svh;
+    justify-self: center;
+  }
+}
+textarea[readonly] {
+  height: 3.1em;
+  white-space: pre;
+  overflow: auto;
+}

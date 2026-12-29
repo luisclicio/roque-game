@@ -62,6 +62,47 @@ for pair in e2e4 g1f3 f1c4 e1g1; do
 done
 host wait --text 'Abertura concluída!'
 host click '[data-action=home]'
+# Feed rendered QR pixels into the other browser's camera input.
+scan_code() {
+  local sender=$1 receiver=$2 target=$3 img
+  "$sender" click '[data-action=qr]'
+  "$sender" wait --fn 'document.querySelector("dialog img")?.naturalWidth > 0'
+  img=$("$sender" eval 'document.querySelector("dialog img").src')
+  [[ $img =~ ^\"data:image/gif\;base64,[A-Za-z0-9+/=]+\"$ ]] || return 1
+  printf "%s" "(async()=>{
+    const img = new Image();
+    img.src = $img;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 800;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle='white';ctx.fillRect(0,0,800,800);
+    ctx.drawImage(img,50,50,700,700);
+    navigator.mediaDevices.getUserMedia = async () => {
+      const stream = canvas.captureStream(5);
+      window.cameraTrack = stream.getVideoTracks()[0];
+      window.cameraTrack.requestFrame();
+      const timer=setInterval(()=>window.cameraTrack.readyState==='ended'?clearInterval(timer):ctx.drawImage(img,50,50,700,700),100);
+      return stream;
+    };
+  })()" | "$receiver" eval --stdin >/dev/null
+  "$receiver" click "[data-action=$target]"
+  "$receiver" wait --fn 'window.cameraTrack?.readyState==="ended"'
+}
+
+start_qr_match() {
+  host click '[data-action=host]'
+  wait_for_link host
+  guest open "$url"
+  guest click '[data-action=join]'
+  scan_code host guest scan-invite
+  guest wait --text 'Cloudflare'
+  guest click '[data-action=accept]'
+  wait_for_link guest
+  scan_code guest host scan-answer
+  host wait 'button[data-square=e2]'
+  relay host guest
+}
 start_match() {
   host click '[data-action=host]'
   wait_for_link host
@@ -114,7 +155,7 @@ if [[ "$url" == *simulated.html ]]; then
   host set viewport 390 844
   host click '#online'
   host wait --text 'Cloudflare'
-  start_match online
+  start_qr_match
   host wait --text 'Internet'
   guest wait --text 'Internet'
 else

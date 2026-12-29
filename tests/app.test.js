@@ -275,6 +275,9 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
   });
   ui.action("host");
   await tick();
+  expect(ui.find("[data-action=local-ip]")).toBe(null);
+  lost();
+  ui.action("advanced");
   ui.action("local-ip");
   expect(closed).toBe(1);
   ui.find("#local-ip").value = "8.8.8.8";
@@ -290,6 +293,7 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
   ]);
   expect(ui.root.textContent).toContain("inclui seu IP local");
   lost();
+  ui.action("advanced");
   ui.action("local-ip");
   expect(ui.find("#local-ip").value).toBe("");
   ui.action("home");
@@ -297,4 +301,67 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
   ui.action("host");
   await tick();
   expect(ui.find('[data-action="local-ip"]')).toBe(null);
+});
+
+test("a short interruption pauses input and resumes the same game", async () => {
+  const { createPeer, clients } = createPair();
+  const host = mount(base, createPeer);
+  host.action("host");
+  await tick();
+  const guest = mount(host.find("textarea").value, createPeer);
+  guest.action("accept");
+  await tick();
+  host.action("answer");
+  host.find("textarea").value = guest.find("textarea").value;
+  host.action("connect");
+  await tick();
+  host.move("e2", "e4");
+  clients[1].recovering(true);
+  expect(guest.find("h1").textContent).toBe("Reconectando…");
+  expect(guest.find("button.cell")).toBeNull();
+  clients[1].recovering(false);
+  guest.move("e7", "e5");
+  expect(host.app.play.match.game.history.length).toBe(2);
+  expect(guest.app.play.match.game.position).toStrictEqual(
+    host.app.play.match.game.position,
+  );
+});
+
+test("a denied camera preserves manual entry and never connects", async () => {
+  const { createPeer, clients } = createPair();
+  const ui = mount(base, createPeer);
+  ui.action("join");
+  ui.find("textarea").value = "pending";
+  ui.action("scan-invite");
+  await tick();
+  expect(ui.find("dialog .feedback").textContent).toContain(
+    "Câmera indisponível",
+  );
+  ui.action("qr-close");
+  expect(ui.find("textarea").value).toBe("pending");
+  expect(clients.length).toBe(0);
+});
+
+test("QR approval preserves privacy and closing a pending scan stops late media", async () => {
+  const ui = mount();
+  ui.action("join");
+  let resolve;
+  let stopped = false;
+  Object.defineProperty(ui.env.navigator, "mediaDevices", {
+    value: { getUserMedia: () => new Promise((r) => (resolve = r)) },
+  });
+  ui.action("scan-invite");
+  ui.action("qr-close");
+  resolve({
+    getTracks: () => [
+      {
+        stop() {
+          stopped = true;
+        },
+      },
+    ],
+  });
+  await tick();
+  expect(stopped).toBe(true);
+  expect(ui.find("dialog")).toBeNull();
 });

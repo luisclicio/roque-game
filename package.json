@@ -18,7 +18,8 @@
   },
   "devDependencies": {
     "happy-dom": "21.0.4",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "qr": "0.7.3"
   },
   "packageManager": "bun@1.4.5"
 }

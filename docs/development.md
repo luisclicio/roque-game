@@ -8,6 +8,12 @@ The invitation and answer carry WebRTC session descriptions in URL fragments. Th
 
 In LAN mode the host may supply their own private IPv4 address if local mDNS lookup fails. This creates a new peer and replaces mDNS hostnames only in the outgoing offer. The address is shared with the recipient in the URL fragment. It is never saved in application storage. This does not provide a relay or overcome client isolation.
 
+### QR codes and recovery
+
+The QR dialog loads the MIT-licensed `qr` modules locally. For upgrades, pin the version with Bun and copy `index.js`, `decode.js` and `LICENSE-MIT` from `node_modules/qr/` into `src/vendor/qr/`. The clipboard retains the ordinary URL. QR codes use a gzip-compressed fragment when smaller. The scanner validates the expected message and invitation ID before connecting. It never navigates to a scanned URL.
+
+A disconnected peer with an open channel pauses input for up to 30 seconds. The same connection can resume without resetting the board. A failed or closed connection needs a new invitation. The guest waits up to two minutes for the answer to be applied, subject to the browser’s own connection limits.
+
 ## Code map
 
 | Location | Responsibility |
@@ -45,4 +51,4 @@ bun run test:browser
 
 The script starts a loopback server on port 8042 (override with `PORT`), checks five portrait and desktop widths plus a compact landscape viewport, completes the tutorial and connects two isolated browser sessions. It exercises invalid moves, resignation and cancellation, then starts a second game and verifies both sides of a checkmate. Also verify a desktop and phone on the intended Wi-Fi before release.
 
-If the browser cannot gather any local ICE candidates, the direct test stops at invitation creation and reports the connection error. To exercise the two-browser UI independently, run `bun run test:browser:simulated`. This explicitly selects `tests/simulated.html`, where the shell driver relays messages between browser sessions. It does not verify WebRTC. The production entry point never loads this fixture.
+If the browser cannot gather any local ICE candidates, the direct test stops at invitation creation and reports the connection error. To exercise the two-browser UI independently, run `bun run test:browser:simulated`. This explicitly selects `tests/simulated.html`, where the shell driver relays messages between browser sessions. The second match feeds rendered QR pixels between the browsers using canvas video streams and checks that the camera tracks stop. It does not verify WebRTC or physical cameras. The production entry point never loads this fixture.

@@ -9,8 +9,14 @@ export class PlayController {
     this.match = match;
     this.view = new MatchView(view);
   }
+  recover(active) {
+    if (this.match.game.result) return;
+    this.recovering = active;
+    this.render(active ? "" : "Conexão restabelecida.");
+  }
   render(message = "") {
     this.view.render(this.match, {
+      recovering: this.recovering,
       selected: this.selected,
       promotion: this.promotion,
       confirming: this.confirming,
@@ -22,6 +28,7 @@ export class PlayController {
     this.render();
   }
   select(i) {
+    if (this.recovering) return;
     const { game, myTurn, side } = this.match;
     if (!myTurn || this.confirming || this.promotion !== null) return;
     if (i === this.selected) this.selected = null;
@@ -50,6 +57,7 @@ export class PlayController {
     this.render();
   }
   action(name) {
+    if (this.recovering) return;
     if (name === "confirm") this.confirming = true;
     if (name === "resume") this.confirming = false;
     if (name === "resign" && this.confirming) this.match.resign();
