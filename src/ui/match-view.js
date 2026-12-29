@@ -34,7 +34,15 @@ export class MatchView {
   constructor(view) {
     this.view = view;
   }
-  render(match, { recovering, selected, promotion, confirming, message }) {
+  focusGuidance() {
+    this.view.root
+      .querySelector("[data-action=toggle-guidance]")
+      ?.focus({ preventScroll: true });
+  }
+  render(
+    match,
+    { guided, connected, recovering, selected, promotion, confirming, message },
+  ) {
     const { game, side, myTurn } = match;
     const { position, check, result, moves } = game;
     const last = game.history.at(-1);
@@ -42,6 +50,7 @@ export class MatchView {
     const suggested =
       game.history.length === 0 ? 52 : game.history.length === 1 ? 12 : null;
     const marks =
+      guided &&
       myTurn &&
       selected == null &&
       suggested != null &&
@@ -56,7 +65,7 @@ export class MatchView {
         ? position.board.indexOf(position.side === "w" ? "K" : "k")
         : null,
       hot: selected != null ? [selected] : last ? [last.from, last.to] : [],
-      dots: targets.map((m) => m.to),
+      dots: guided ? targets.map((m) => m.to) : [],
     };
     if (result) {
       const won = result.winner === side;
@@ -73,7 +82,27 @@ export class MatchView {
             ? "A outra pessoa desistiu."
             : "A partida terminou por desistência."
           : reasons[result.reason];
-      return this.view.page(title, body, [["Nova partida", "home"]], { board });
+      const actions = [];
+      let status = "";
+      if (!connected) status = "A conexão foi encerrada.";
+      else if (recovering) status = "Reconectando…";
+      else if (match.rematch === "declined") status = "Revanche recusada.";
+      else if (match.rematch === "sent")
+        status = "Revanche solicitada. Aguardando a outra pessoa…";
+      else {
+        const invited = match.rematch === "received";
+        status =
+          (invited ? "A outra pessoa pediu revanche. " : "") +
+          "Na revanche, você joga de " +
+          (side === "w" ? "pretas." : "brancas.");
+        actions.push([
+          invited ? "Aceitar revanche" : "Pedir revanche",
+          "rematch",
+        ]);
+        if (invited) actions.push(["Recusar", "decline"]);
+      }
+      actions.push(["Voltar ao início", "home"]);
+      return this.view.page(title, body + " " + status, actions, { board });
     }
     if (recovering)
       return this.view.page(
@@ -100,11 +129,12 @@ export class MatchView {
         { board: { ...board, hot: [promotion] } },
       );
     const turn = myTurn ? (check ? "Xeque" : "Sua vez") : "Aguarde";
-    const tips = message || this.hint(match, selected);
+    const tips = message || (guided ? this.hint(match, selected) : "");
+    const switcher = `<label class="connection guidance">Modo guiado<input type="checkbox" role="switch" data-action="toggle-guidance" ${guided ? "checked" : ""} aria-describedby="guidance-info"></label><span class="sr-only" id="guidance-info">Mostra dicas e destinos possíveis só para você.</span>`;
     const panel =
       player(false, side === "b") +
       player(true, side === "w", turn, myTurn && check) +
-      `<section><p class="tip" role="status">${tips}</p><b>Jogadas</b>${history(game.history)}</section>` +
+      `<section>${switcher}${tips ? `<p class="tip" role="status">${tips}</p>` : ""}<b>Jogadas</b>${history(game.history)}</section>` +
       button("Desistir", "confirm");
     this.view.render(
       panel,

@@ -52,7 +52,11 @@ A câmera precisa de HTTPS ou localhost e de permissão. O Roque lê as imagens 
 
 Durante uma queda breve, o jogo pausa por até 30 segundos e continua se o WebRTC recuperar a conexão. Fechar a aba ou perder o canal encerra a sessão. Se a conexão inicial pela rede local falhar, quem criou a partida pode escolher **Opções avançadas → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.
 
-Toque em uma peça para ver os destinos possíveis. Pontos indicam casas livres e círculos mostram capturas. Para fazer o roque, mova o rei duas casas em direção à torre. Quando um peão chega à última linha, escolha a peça que vai substituí-lo.
+O **Modo guiado** começa ligado. Desative-o no painel da partida para jogar sem dicas, sugestões ou marcações de destino. A escolha vale só para você e pode mudar a qualquer momento. As regras continuam valendo.
+
+Após vitória, derrota, empate ou desistência, escolha **Pedir revanche**. Quando os dois concordarem, as cores se invertem e o tabuleiro recomeça na mesma conexão, sem trocar links ou QR Codes. Cada jogador mantém sua preferência de ajuda. Voltar ao início encerra a conexão.
+
+Com o guia ligado, toque em uma peça para ver os destinos possíveis. Pontos indicam casas livres e círculos mostram capturas. Para fazer o roque, mova o rei duas casas em direção à torre. Quando um peão chega à última linha, escolha a peça que vai substituí-lo.
 
 | Abertura guiada | Partida | Resultado |
 |---|---|---|

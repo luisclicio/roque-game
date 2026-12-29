@@ -159,6 +159,14 @@
     {
       "name": "Celular · Reconexão",
       "start": "phone-recover"
+    },
+    {
+      "name": "Mesa · Revanche",
+      "start": "rematch"
+    },
+    {
+      "name": "Celular · Revanche",
+      "start": "phone-rematch"
     }
   ]
 }

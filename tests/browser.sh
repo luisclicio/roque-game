@@ -172,3 +172,19 @@ guest wait '.warning[data-square=e1]'
 host wait --fn 'document.querySelectorAll("button.cell").length===0'
 host errors
 guest errors
+# A rematch keeps the same connection and reverses colors.
+guest click '[data-action=rematch]'
+relay guest host
+host wait --text 'Aceitar revanche'
+host click '[data-action=rematch]'
+relay host guest
+guest wait 'button[data-square=e2]'
+guest click '[data-action=toggle-guidance]'
+guest click '[data-square=e2]'
+guest wait --fn 'document.querySelectorAll(".target,.capture,.marked,.tip").length===0'
+guest click '[data-square=e4]'
+relay guest host
+host wait --text 'e4'
+host wait '.tip'
+move host guest e7 e5
+guest wait --text 'e5'

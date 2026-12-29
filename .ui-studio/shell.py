@@ -134,8 +134,14 @@ def layout(root,key,state,phone):
         for me in [False,True]:
             player(16 if phone else 28,(514 if me else 84) if phone else (228 if me else 168),358 if phone else 260,me)
         a,b,l=(16,580,358) if phone else (28,324,260)
+        b-=16
+        txt(a,b,l-50,34,'Modo guiado',15,ink,'s')
+        active=not state.get('free')
+        box(a+l-42,b+5,42,24,accent if active else dim,12)
+        box(a+l-(21 if active else 39),b+8,18,18,black,9)
+        go(box(a,b,l,34),state['toggle'])
+        b+=42
         if hint:
-            b-=16
             box(a,b,l,76,line,10)
             txt(a+12,b+4,l-24,68,hint,14,ink)
             b+=90
@@ -156,7 +162,7 @@ def layout(root,key,state,phone):
                     last=num==len(moves) and dx==(168 if n else 72)
                     if last: box(a+dx,v+6,64,32,accent,8)
                     txt(a+dx,v,64,44,t,15,black if last else ink if dx else dim,'s','center' if dx else 'left')
-        button(a,(758 if hint else 686) if phone else 724,l,'Desistir','resign',False)
+        button(a,(788 if hint else 714) if phone else 724,l,'Desistir','resign',False)
     else:
         a,b,l=(18,476,354) if phone else (28,207,260)
         if step or guide:
@@ -218,5 +224,5 @@ def layout(root,key,state,phone):
             F(root,'Toque aqui',absolute=True,x=u+2,y=v+2,w=n-4,h=n-4,r=n/2,stroke=black,sw=3)
             F(root,'Contorno',absolute=True,x=u+4,y=v+4,w=n-8,h=n-8,r=n/2,stroke=accent,sw=2)
         if i in state['targets']:
-            if p==' ': box(u+n*.38,v+n*.38,n*.24,n*.24,black,n*.12)
+            if p==' ' and not state.get('free'): box(u+n*.38,v+n*.38,n*.24,n*.24,black,n*.12)
             go(box(u,v,n,n),state['targets'][i])

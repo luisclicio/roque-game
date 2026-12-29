@@ -52,7 +52,11 @@ Camera access requires HTTPS or localhost and permission. Roque reads the frames
 
 During a brief interruption, the board pauses for up to 30 seconds and resumes if WebRTC recovers. Closing a tab or losing the channel ends the session. If local setup fails, the host can choose **Opções avançadas → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.
 
-Select a piece to see where it can go. Dots mark open squares and rings mark captures. To castle, move the king two squares toward the rook. When a pawn reaches the last rank, choose its new piece.
+Switch off **Modo guiado** at any point to hide hints, suggestions and legal destinations on your own device. Chess rules still apply.
+
+After a win, loss, draw or resignation, choose **Pedir revanche**. Once both players agree, colors switch and a fresh game starts on the same connection. Each player keeps their guidance setting. Returning home closes the connection.
+
+With guidance on, select a piece to see where it can go. Dots mark open squares and rings mark captures. To castle, move the king two squares toward the rook. When a pawn reaches the last rank, choose its new piece.
 
 | Guided opening | Game | Result |
 |---|---|---|

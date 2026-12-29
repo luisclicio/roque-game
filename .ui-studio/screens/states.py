@@ -169,3 +169,20 @@ states['ip-invite']['actions']=states['invite']['actions']
 screen('about','Sobre o Roque')
 screen('shared','Link do jogo copiado.')
 screen('install','Instalar Roque','No menu do navegador, escolha Instalar aplicativo ou Adicionar à tela inicial.',[('Entendi','home')])
+
+# A player can change guidance independently in any game position.
+playing={k for k,v in states.items() if v['turn']}
+for k in sorted(playing):
+    frame=states[k]
+    frame['toggle']='free-'+k
+    states['free-'+k]=dict(frame,free=True,hint=None,focus=None,toggle=k,
+      targets={i:'free-'+dest if dest in playing else dest for i,dest in frame['targets'].items()})
+    if k in auto: auto['free-'+k]='free-'+auto[k] if auto[k] in playing else auto[k]
+leave=('Voltar ao início','home')
+for k in ('mate','draw','end','defeat','promote-B','promote-N'):
+    f=states[k]
+    f['actions']=[('Pedir revanche','waiting-'+k),leave]
+    states['waiting-'+k]=dict(f,body='Revanche solicitada. Aguardando a outra pessoa…',actions=[leave])
+    auto['waiting-'+k]='play' if f['flip'] else 'black'
+screen('rematch','Você perdeu','A outra pessoa pediu revanche. Na revanche, você joga de brancas.',[('Aceitar revanche','play'),('Recusar','declined'),leave],mate,flip=True)
+screen('declined','Você perdeu','Revanche recusada.',[leave],mate,flip=True)

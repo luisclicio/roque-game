@@ -8,6 +8,10 @@ The invitation and answer carry WebRTC session descriptions in URL fragments. Th
 
 In LAN mode the host may supply their own private IPv4 address if local mDNS lookup fails. This creates a new peer and replaces mDNS hostnames only in the outgoing offer. The address is shared with the recipient in the URL fragment. It is never saved in application storage. This does not provide a relay or overcome client isolation.
 
+### Rematches
+
+The ordered channel carries a rematch request from each player for the same completed round. Two requests, including simultaneous requests, start a fresh game with colors reversed. A decline closes negotiation for that round. Guidance is a local view preference and never travels over the channel.
+
 ### QR codes and recovery
 
 The QR dialog loads the MIT-licensed `qr` modules locally. For upgrades, pin the version with Bun and copy `index.js`, `decode.js` and `LICENSE-MIT` from `node_modules/qr/` into `src/vendor/qr/`. The clipboard retains the ordinary URL. QR codes use a gzip-compressed fragment when smaller. The scanner validates the expected message and invitation ID before connecting. It never navigates to a scanned URL.

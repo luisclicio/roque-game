@@ -91,7 +91,7 @@ export class ChessApp {
       );
   }
   lost(reason) {
-    if (this.play?.match.game.result) return;
+    if (this.play?.match.game.result) return this.play.disconnect();
     const waiting = !this.play,
       guest = this.guest,
       online = this.view.online;

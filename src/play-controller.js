@@ -2,6 +2,8 @@ import { color } from "./chess/position.js";
 import { MatchView } from "./ui/match-view.js";
 
 export class PlayController {
+  guided = true;
+  connected = true;
   selected = null;
   promotion = null;
   confirming = false;
@@ -10,12 +12,22 @@ export class PlayController {
     this.view = new MatchView(view);
   }
   recover(active) {
-    if (this.match.game.result) return;
     this.recovering = active;
     this.render(active ? "" : "Conexão restabelecida.");
   }
+  disconnect() {
+    this.connected = false;
+    this.recovering = false;
+    this.render();
+  }
   render(message = "") {
+    if (this.match.game.result) {
+      this.selected = this.promotion = null;
+      this.confirming = false;
+    }
     this.view.render(this.match, {
+      guided: this.guided,
+      connected: this.connected,
       recovering: this.recovering,
       selected: this.selected,
       promotion: this.promotion,
@@ -33,13 +45,14 @@ export class PlayController {
     if (!myTurn || this.confirming || this.promotion !== null) return;
     if (i === this.selected) this.selected = null;
     else if (color(game.position.board[i]) === side) {
-      if (!game.moves.some((m) => m.from === i))
+      if (this.guided && !game.moves.some((m) => m.from === i))
         return this.render("Essa peça não pode se mover agora. Tente outra.");
       this.selected = i;
     } else {
       const target = game.moves.find(
         (m) => m.from === this.selected && m.to === i,
       );
+      if (!target && !this.guided) return this.render("Lance inválido.");
       if (!target)
         return this.render(
           this.selected === null
@@ -58,6 +71,14 @@ export class PlayController {
   }
   action(name) {
     if (this.recovering) return;
+    if (name === "toggle-guidance") {
+      this.guided = !this.guided;
+      this.render();
+      this.view.focusGuidance();
+      return;
+    }
+    if (this.connected && name === "rematch") this.match.offerRematch();
+    if (this.connected && name === "decline") this.match.declineRematch();
     if (name === "confirm") this.confirming = true;
     if (name === "resume") this.confirming = false;
     if (name === "resign" && this.confirming) this.match.resign();

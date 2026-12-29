@@ -257,3 +257,57 @@ test("QR links round-trip both descriptions and reject excessive inflation", asy
   );
   await expect(QrLink.expand(invalid)).rejects.toThrow("Invalid link size");
 });
+
+test("simultaneous rematch requests start one new round only after a result", () => {
+  const queue = [];
+  const players = ["w", "b"].map(
+    (color, i) =>
+      new Match(color, {
+        send: (packet) => queue.push(() => players[1 - i].receive(packet)),
+      }),
+  );
+  for (const m of players) m.offerRematch();
+  expect(queue).toHaveLength(0);
+  for (let round = 1; round <= 3; round++) {
+    players[0].resign();
+    queue.shift()();
+    players[0].offerRematch();
+    players[1].offerRematch();
+    for (const deliver of queue.splice(0)) deliver();
+    for (const m of players) {
+      m.receive({ type: "rematch", round });
+      expect(m.round).toBe(round + 1);
+      expect(m.game.result).toBeNull();
+      expect(m.rematch).toBe("idle");
+    }
+    expect(players[0].side).toBe(round % 2 ? "b" : "w");
+  }
+});
+
+test("drawn games can be replayed without accepting stale decisions", () => {
+  const queued = [];
+  const a = new Match("w", { send: (packet) => queued.push(packet) });
+  const b = new Match("b", { send: (packet) => a.receive(packet) });
+  for (let cycle = 0; cycle < 2; cycle++) {
+    for (const [from, to] of [
+      [62, 45],
+      [6, 21],
+      [45, 62],
+      [21, 6],
+    ]) {
+      if (a.myTurn) {
+        a.play({ from, to });
+        b.receive(queued.shift());
+      } else b.play({ from, to });
+    }
+  }
+  expect(a.game.result.reason).toBe("repetition");
+  a.offerRematch();
+  b.receive(queued.shift());
+  a.receive({ type: "decline", round: 0 });
+  expect(a.rematch).toBe("sent");
+  b.offerRematch();
+  expect(a.side).toBe("b");
+  expect(b.myTurn).toBe(true);
+  expect(a.game.history).toHaveLength(0);
+});

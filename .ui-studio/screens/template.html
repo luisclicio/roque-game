@@ -50,7 +50,7 @@ function render(){
  const board=Array.from(pos,(_,z)=>{
    const i=flip?63-z:z,p=pos[i],dest=state.targets[i]
    const tag=dest?'button':'div',file='abcdefgh'[i%8],rank=8-(i>>3)
-   const classes=['cell',(z%8+(z>>3))%2?'dark':'',hot.includes(i)?'hot':'',i===warning?'warning':'',(dest&&p===' ')||dots.includes(i)?'target':'',i===state.focus||i===state.ring?'marked':''].join(' ')
+   const classes=['cell',(z%8+(z>>3))%2?'dark':'',hot.includes(i)?'hot':'',i===warning?'warning':'',(!state.free&&dest&&p===' ')||dots.includes(i)?'target':'',i===state.focus||i===state.ring?'marked':''].join(' ')
    return `<${tag} class="${classes}" aria-label="${describe(p)}, ${file}${rank}${dest?', toque aqui':''}" ${dest?'data-go="'+dest+'"':''}>${piece(p)}${z%8?'':'<span>'+rank+'</span>'}${z>=56?'<small>'+file+'</small>':''}</${tag}>`
  }).join('')
  function player(me){
@@ -63,7 +63,7 @@ function render(){
    return `<div><span>${i+1}.</span><span class="${last&&!b?'latest':''}">${a}</span><strong class="${last&&b?'latest':''}">${b}</strong></div>`
  }).join('')
  const panel=state.turn?
-   player(false)+player(true)+'<section>'+(hint?'<p class="tip">'+hint+'</p>':'')+'<b>Jogadas</b>'+(moves?'<div class="moves">'+moves+'</div>':'<p>Aguardando o primeiro lance.</p>')+'</section><button data-go="resign">Desistir</button>':
+   player(false)+player(true)+`<section><label class="connection guidance">Modo guiado<input type="checkbox" role="switch" data-go="${state.toggle}" ${state.free?'':'checked'}></label>`+(hint?'<p class="tip">'+hint+'</p>':'')+'<b>Jogadas</b>'+(moves?'<div class="moves">'+moves+'</div>':'<p>Aguardando o primeiro lance.</p>')+'</section><button data-go="resign">Desistir</button>':
    `<div class="copy">${progress}<h1>${state.title}</h1><p>${state.body}</p>${option}<div role="status" class="feedback"></div>${library}${state.field?'<textarea rows="2" aria-label="'+(key==='local-ip'?'IPv4 do Wi-Fi':'Link')+'" placeholder="'+state.field+'">'+(state.field.startsWith('https')?state.field:'')+'</textarea>':''}<div class="actions">${state.actions.map(([label,dest],i)=>`<button class="${i===0&&!['Cancelar','Sair do treino','Conhecer as peças'].includes(label)?'primary':''}" data-go="${dest}">${label}</button>`).join('')}</div></div>`
  main.className=state.turn?'':'setup'
  main.innerHTML=`<aside>${head}${panel}</aside><div class="board" aria-label="Tabuleiro">${board}</div>`
@@ -78,7 +78,7 @@ function render(){
     code.showModal()
     code.oncancel=()=>location.hash=state.actions.at(-1)[1]
  }
- if(auto[key])timer=setTimeout(()=>location.replace('#'+auto[key]),key.endsWith('waiting')?3200:1500)
+ if(auto[key])timer=setTimeout(()=>location.replace('#'+auto[key]),(key.endsWith('waiting')||key.startsWith('waiting-'))?3200:1500)
 }
 main.onchange=event=>{
  if(event.target.matches('.connection input'))location.hash=event.target.checked?'online':'home'
