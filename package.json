@@ -6,6 +6,7 @@
   "scripts": {
     "play": "bun scripts/serve.js",
     "test": "bun test",
+    "test:offline": "bash tests/offline.sh",
     "test:browser": "bash tests/browser.sh",
     "format": "bun --bun prettier --write src tests scripts package.json",
     "check": "bun --bun prettier --check src tests scripts package.json",

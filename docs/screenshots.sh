@@ -25,6 +25,11 @@ opponent() {
 browser open "$base/"
 browser set viewport 390 900
 shot home
+browser click '.utilities a'
+browser wait '.collection svg'
+browser screenshot --full "$PWD/docs/screenshots/about.png"
+browser click '.about nav a'
+browser wait '[data-action=learn]'
 action learn
 action guide
 action guide-3

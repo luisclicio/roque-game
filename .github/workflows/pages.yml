@@ -23,6 +23,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Version the offline cache
+        run: |
+          sed -i "s/const VERSION = \"dev\";/const VERSION = \"$GITHUB_SHA\";/" src/sw.js
+          grep -q "$GITHUB_SHA" src/sw.js
       - name: Include the license in the published site
         run: cp LICENSE src/
       - uses: actions/configure-pages@v6

@@ -165,3 +165,7 @@ for pre in ('','online-'):
     screen(pre+'scan-answer','Ler resposta','Enquadre o código inteiro. A imagem fica neste aparelho.',[('Simular leitura',pre+'connecting'),('Usar link',pre+'manual')])
     for suffix in ('qr','qr-answer'): states[pre+suffix]['matrix']=matrix
 states['ip-invite']['actions']=states['invite']['actions']
+
+screen('about','Sobre o Roque')
+screen('shared','Link do jogo copiado.')
+screen('install','Instalar Roque','No menu do navegador, escolha Instalar aplicativo ou Adicionar à tela inicial.',[('Entendi','home')])

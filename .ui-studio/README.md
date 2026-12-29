@@ -6,8 +6,9 @@ Abra [a prévia local](eixo.html). O HTML é independente. Abaixo de 960 px os j
 
 ## Páginas e navegação
 
-00 Foundations tem uma prancha. Mesa e Celular têm 109 quadros cada, com prefixo phone- no celular. São 17 entradas por formato. A prévia HTML aceita o identificador depois de #.
+00 Foundations tem uma prancha. Mesa e Celular têm 112 quadros cada, com prefixo phone- no celular. São 17 entradas por formato. A prévia HTML aceita o identificador depois de #.
 
+- [Sobre](eixo.html#about) apresenta as peças e os créditos. A prévia simula o compartilhamento e a [instalação](eixo.html#install).
 - [Internet](eixo.html#online) demonstra o interruptor da tela inicial e o aviso de IP. [Receber pela internet](eixo.html#online-join) exige confirmação. Após conectar, o protótipo reutiliza a partida local. O jogo mantém o indicador Internet até o fim da partida.
 - [Criar](eixo.html#home) → invite → reply → manual → connecting → play. Toque em e2 e e4. Após e5, toque em g1 e f3. Há também o exemplo e3.
 - [Convite QR](eixo.html#qr) e [resposta QR](eixo.html#qr-answer) mostram códigos de demonstração. A leitura é simulada. O jogo usa a câmera do aparelho mediante permissão.
@@ -41,4 +42,4 @@ O [treino opcional](eixo.html#learn) inclui dez exercícios e uma [partida guiad
 
 Na abertura guiada, avance e2–e4, g1–f3, f1–c4 e e1–g1. Entre os lances, use Ver resposta das pretas. Voltar uma jogada desfaz o turno inteiro. A sequência é programada e termina no roque. Para praticar com outra pessoa, abra o jogo.
 
-A geração contém 219 pranchas, 600 ligações e nenhum controle registrado sem destino. As cenas de treino no arquivo de design ilustram uma solução por exercício e dois avanços iniciais. Para experimentar alternativas, use o HTML.
+A geração contém 225 pranchas, 618 ligações e nenhum controle registrado sem destino. As cenas de treino no arquivo de design ilustram uma solução por exercício e dois avanços iniciais. Para experimentar alternativas, use o HTML.

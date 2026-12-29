@@ -83,6 +83,12 @@ export class ChessApp {
       ],
       { connectionOption: true },
     );
+    this.root
+      .querySelector(".copy")
+      .insertAdjacentHTML(
+        "beforeend",
+        '<nav class="utilities"><a href="./about.html">Sobre</a><button data-install>↓ Instalar Roque</button></nav>',
+      );
   }
   lost(reason) {
     if (this.play?.match.game.result) return;

@@ -28,6 +28,15 @@ function render(){
  const {step,guide,dots=[],hint}=state
  if(step){window.showPractice(step,key);return}
  window.resetPractice()
+ if(key==='about'||key==='shared'){
+   document.body.className='reading'
+   main.className='about'
+   main.innerHTML=/*ABOUT*/
+   const tips=['Avança reto e captura na diagonal.','Segue linhas e colunas.','Fica na mesma cor de casa.','Salta em L sobre outras peças.','Combina torre e bispo.','Move uma casa por vez.']
+   main.querySelector('ul').innerHTML=Array.from('PRBNQK',(p,i)=>`<li><span>${piece(p)}</span><div><b>${labels[i]}</b><small>${tips[i]}</small></div></li>`).join('')
+   if(key==='shared')main.querySelector('.feedback').textContent=state.title
+   return
+ }
  const current=guide
  const count=6
  const progress=current?'<div class="progress">'+Array.from({length:count},(_,i)=>'<i class="'+(i<current?'done':'')+'"></i>').join('')+'</div>':''
@@ -58,6 +67,7 @@ function render(){
    `<div class="copy">${progress}<h1>${state.title}</h1><p>${state.body}</p>${option}<div role="status" class="feedback"></div>${library}${state.field?'<textarea rows="2" aria-label="'+(key==='local-ip'?'IPv4 do Wi-Fi':'Link')+'" placeholder="'+state.field+'">'+(state.field.startsWith('https')?state.field:'')+'</textarea>':''}<div class="actions">${state.actions.map(([label,dest],i)=>`<button class="${i===0&&!['Cancelar','Sair do treino','Conhecer as peças'].includes(label)?'primary':''}" data-go="${dest}">${label}</button>`).join('')}</div></div>`
  main.className=state.turn?'':'setup'
  main.innerHTML=`<aside>${head}${panel}</aside><div class="board" aria-label="Tabuleiro">${board}</div>`
+ if(option)main.querySelector('.copy').insertAdjacentHTML('beforeend','<nav class="utilities"><a href="#about">Sobre</a><button data-go="install">↓ Instalar Roque</button></nav>')
  if(state.matrix){
     const bits=state.matrix.map((row,y)=>row.map((bit,x)=>bit?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')
     const code=document.createElement('dialog')

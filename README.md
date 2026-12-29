@@ -15,6 +15,10 @@ One player sends an invitation. The other sends a link back. Once the browsers c
 
 Roque runs on plain HTML, CSS and JavaScript. The static files include the [QR reader and generator](src/vendor/qr/LICENSE-MIT). No build or external QR service is needed.
 
+## Installation and offline play
+
+Choose **Instalar Roque** on the home screen. On iPhone or iPad, use Safari’s Share menu and select **Add to Home Screen**. After the first complete load, you can open the game, [About](https://luisclicio.github.io/roque-game/about.html) and practice without internet. A match still requires a connection between devices. Close all Roque tabs and windows to let a pending update take effect.
+
 ## Learn to play
 
 Choose **Aprender a jogar**. Try moving any white pawn, then learn how a pawn captures. If a move follows the rules but misses the goal, you can try again from the same position.

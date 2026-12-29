@@ -52,3 +52,9 @@ bun run test:browser
 The script starts a loopback server on port 8042 (override with `PORT`), checks five portrait and desktop widths plus a compact landscape viewport, completes the tutorial and connects two isolated browser sessions. It exercises invalid moves, resignation and cancellation, then starts a second game and verifies both sides of a checkmate. Also verify a desktop and phone on the intended Wi-Fi before release.
 
 If the browser cannot gather any local ICE candidates, the direct test stops at invitation creation and reports the connection error. To exercise the two-browser UI independently, run `bun run test:browser:simulated`. This explicitly selects `tests/simulated.html`, where the shell driver relays messages between browser sessions. The second match feeds rendered QR pixels between the browsers using canvas video streams and checks that the camera tracks stop. It does not verify WebRTC or physical cameras. The production entry point never loads this fixture.
+
+## Offline play and installation
+
+Run `bun run test:offline` to check the service worker with the server stopped. Local HTTP development only enables registration with `?pwa`. Production uses HTTPS. Update the inventory in `src/sw.js` whenever a runtime file changes path. Pages stamps the cache version with the commit SHA. New workers wait for existing tabs to close so they never force a reload during a match. The cache stores static files only.
+
+The two 1200 × 630 social preview images are served to link crawlers and excluded from offline storage. Sharing from About always uses the game root without query parameters or invitation fragments.

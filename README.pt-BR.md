@@ -15,6 +15,10 @@ Uma pessoa envia o convite. A outra devolve um link. Quando os navegadores se co
 
 Feito com HTML, CSS e JavaScript puros. O [leitor e gerador de QR](src/vendor/qr/LICENSE-MIT) acompanha o site. Não é preciso compilar o jogo nem contratar um serviço de QR.
 
+## Instalação e uso offline
+
+Escolha **Instalar Roque** no início. No iPhone ou iPad, abra o Safari e toque em **Compartilhar → Adicionar à Tela de Início**. Depois da primeira carga completa, o jogo, a página [Sobre](https://luisclicio.github.io/roque-game/about.html) e o treino abrem sem internet. Para jogar a dois, os aparelhos ainda precisam se comunicar. Feche todas as abas e janelas do Roque para aplicar uma atualização pendente.
+
 ## Aprender a jogar
 
 Comece com qualquer peão branco. Depois, descubra por que ele anda para a frente e captura na diagonal. Se fizer uma jogada permitida que não resolve o exercício, você recebe uma explicação e pode tentar de novo da mesma posição.

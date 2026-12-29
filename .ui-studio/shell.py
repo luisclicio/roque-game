@@ -53,6 +53,35 @@ def layout(root,key,state,phone):
         node=box(x,y,a,46,accent if primary else panel,10,None if primary else line)
         T(node,label,15,'s',black if primary else ink)
         go(node,dest)
+    if key in ('about','shared'):
+        a,l=(18,354) if phone else (140,400)
+        box(0,0,w,1250 if phone else 800,panel)
+        go(txt(a,30,160,44,'← Voltar ao jogo',15,accent),'home')
+        brand(w-a-120,40)
+        box(a,88,w-a*2,1,line)
+        txt(a,120,l,52,'Sobre o Roque',32,ink,'b')
+        txt(a,178,l,80,'Um jogo de xadrez para duas pessoas, sem relógio, anúncios ou cadastro. Os aparelhos trocam as jogadas diretamente.',15,dim)
+        button(a,270,l,'Compartilhar o jogo' if key=='about' else 'Link do jogo copiado.','shared' if key=='about' else 'about',True)
+        txt(a,340,l,32,'Por que Roque?',19,ink,'b')
+        txt(a,378,l,82,'O roque é o único lance em que você move duas peças. O rei anda duas casas em direção à torre, e ela passa para o outro lado dele.',15,dim)
+        txt(a,486,l,32,'Jogue no seu ritmo',19,ink,'b')
+        txt(a,524,l,92,'Depois que o jogo estiver salvo neste aparelho, o treino e o guia funcionam sem internet. Para jogar a dois, os aparelhos precisam se comunicar.',15,dim)
+        x,y=(18,632) if phone else (600,130)
+        txt(x,y,300,38,'No tabuleiro',19,ink,'b')
+        width=172 if phone else 224
+        for i,(p,label,tip) in enumerate(zip('prbnqk',['Peão','Torre','Bispo','Cavalo','Dama','Rei'],['Avança reto e captura na diagonal.','Segue linhas e colunas.','Fica na mesma cor de casa.','Salta em L sobre outras peças.','Combina torre e bispo.','Move uma casa por vez.'])):
+            u=x+i%2*(width+10)
+            v=y+50+i//2*128
+            box(u,v,width,118,line,10)
+            icon(u+width/2-19,v+6,38,pieces[p][0],black,white)
+            icon(u+width/2-19,v+6,38,pieces[p][1],black)
+            if p in extras:icon(u+width/2-19,v+6,38,extras[p],white,None,4)
+            txt(u,v+46,width,22,label,15,ink,'b','center')
+            txt(u+8,v+69,width-16,40,tip,13,dim,'m','center')
+        txt(x,y+444,300,32,'Quem fez',19,ink,'b')
+        for i,t in enumerate(['Luís Clício · GitHub ↗','Código do jogo · Licença MIT ↗']):
+            txt(x,y+490+i*44,320,40,t,15,accent)
+        return
     if phone:
         x,y,d=12,134 if state['turn'] else 86,366
         brand(18,22)
@@ -165,6 +194,9 @@ def layout(root,key,state,phone):
             b+=56
         for j,(name,dest) in enumerate(state['actions']):
             button(a,b+140+j*54,l,name,dest,name not in ('Cancelar','Sair do treino','Conhecer as peças') and j==0)
+        if key in ('home','online'):
+            go(txt(a,b+304,82,44,'Sobre',14,dim),'about')
+            go(txt(a+l-140,b+304,140,44,'↓ Instalar Roque',14,accent,'s','right'),'install')
     n=d/8
     for z in range(64):
         i=63-z if flip else z
