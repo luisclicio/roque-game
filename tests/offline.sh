@@ -21,7 +21,8 @@ browser click '[data-install]'
 browser wait --fn 'window.promptCalled===true'
 browser click '[data-install]'
 browser wait '.install-help'
-browser click '.install-help button'
+browser eval 'history.back()'
+browser wait --fn '!document.querySelector("dialog[open]") && !history.state?.roque'
 browser eval 'window.dispatchEvent(new Event("appinstalled"))'
 browser wait --fn 'document.querySelector("[data-install]").offsetWidth===0'
 kill "$server"
@@ -35,19 +36,46 @@ browser wait "button[data-square=e7]"
 browser click "[data-square=e7]"
 browser click "[data-square=e5]"
 browser wait --fn 'document.querySelectorAll(".moves div").length === 2'
+browser eval 'history.back()'
+browser wait '[data-action=resume]'
+browser eval 'history.back()'
+browser wait 'button[data-square=e7]'
 browser click "[data-action=confirm]"
 browser click "[data-action=resign]"
 browser click "[data-action=rematch]"
 browser wait "button[data-square=e2]"
 browser reload
 browser wait '[data-action=learn]'
+browser eval 'window.originalMain=document.querySelector("main");window.startLength=history.length;true'
 browser click '.utilities a'
+browser wait --fn 'location.hash==="#sobre" && history.state?.roque && window.originalMain===document.querySelector("main")'
+browser eval 'history.back()'
+browser wait '[data-action=learn]'
+browser eval 'history.forward()'
+browser wait '.about'
+browser wait --fn 'window.originalMain===document.querySelector("main")'
 browser wait --text 'Sobre o Roque'
 browser wait --fn 'document.querySelectorAll(".collection svg").length===6 && document.documentElement.scrollWidth<=innerWidth'
 browser click '.about nav a'
 browser wait '[data-action=learn]'
+browser wait --fn '!history.state?.roque && !location.hash'
 browser click '[data-action=learn]'
+browser click '[data-action=guide]'
+browser click '[data-action=guide-1]'
+browser eval 'history.back()'
+browser wait '[data-action=guide]'
+browser wait --fn 'history.length<=window.startLength+1 && history.state?.roque'
 browser click '[data-square=e2]'
 browser click '[data-square=e4]'
 browser wait --text 'Você avançou'
 browser eval 'Promise.all([import("./vendor/qr/index.js"),import("./vendor/qr/decode.js")]).then(()=>true)'
+browser eval 'history.back()'
+browser wait '.utilities'
+browser open "http://127.0.0.1:$port/about.html"
+browser wait '.about'
+browser wait --fn 'location.hash==="#sobre" && location.pathname==="/"'
+browser reload
+browser wait '.about'
+browser eval 'history.back()'
+browser wait '.utilities'
+browser wait --fn '!history.state?.roque && !location.hash'

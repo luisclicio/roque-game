@@ -9,6 +9,7 @@
   <body>
     <main></main>
     <script type="module">
+      import { Navigation } from "../navigation.js";
       import { ChessApp } from "../app.js";
       import { Invitation } from "../network/signaling.js";
 
@@ -56,7 +57,13 @@
           close() {},
         };
       }
-      new ChessApp(document.querySelector("main"), window, createPeer).start();
+      const app = new ChessApp(
+        document.querySelector("main"),
+        window,
+        createPeer,
+      );
+      app.start();
+      new Navigation(app);
     </script>
   </body>
 </html>

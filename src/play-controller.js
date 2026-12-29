@@ -86,6 +86,13 @@ export class PlayController {
     this.selected = this.promotion = null;
     this.render();
   }
+  back() {
+    if (this.promotion !== null) {
+      this.promotion = this.selected = null;
+      return this.render();
+    }
+    this.action(this.confirming ? "resume" : "confirm");
+  }
   action(name) {
     if (this.recovering) return;
     if (this.connected && name === "rematch") this.match.offerRematch();

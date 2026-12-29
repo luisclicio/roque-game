@@ -18,6 +18,7 @@ const assets = [
   "index.html",
   "install.js",
   "main.js",
+  "navigation.js",
   "manifest.webmanifest",
   "network/local-address.js",
   "network/match.js",

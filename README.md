@@ -17,7 +17,7 @@ Roque runs on plain HTML, CSS and JavaScript. The static files include the [QR r
 
 ## Installation and offline play
 
-Choose **Instalar Roque** on the home screen. On iPhone or iPad, use Safari’s Share menu and select **Add to Home Screen**. After the first complete load, you can open the game, [About](https://luisclicio.github.io/roque-game/about.html) and practice without internet. A match still requires a connection between devices. Close all Roque tabs and windows to let a pending update take effect.
+Choose **Instalar Roque** on the home screen. On iPhone or iPad, use Safari’s Share menu and select **Add to Home Screen**. After the first complete load, you can open the game, [About](https://luisclicio.github.io/roque-game/#sobre) and practice without internet. A match still requires a connection between devices. Close all Roque tabs and windows to let a pending update take effect.
 
 ## Learn to play
 

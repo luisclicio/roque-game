@@ -17,11 +17,11 @@ def export():
     from pathlib import Path
     import json
     source=Path('screens/template.html').read_text()
-    about=Path('../src/about.html').read_text().split('<main class="about">')[1].split('</main>')[0].replace('href="./"','href="#home"').replace('id="share"','data-go="shared"')
+    import subprocess
+    about=subprocess.check_output(['bun','-e','import {aboutMarkup} from "../src/about.js"; process.stdout.write(aboutMarkup)'],text=True).replace('href="./" data-action="home"','href="#home"').replace('id="share"','data-go="shared"')
     source=source.replace('/*ABOUT*/',json.dumps(about))
     palette=''.join(f'--{k}:{v};' for k,v in EIXO.items())
     data=json.dumps([states,pieces,extras,auto],ensure_ascii=False)
-    import subprocess
     trainer=subprocess.check_output(['bun','build','screens/preview.js','--format=iife','--minify'],text=True)
     source=source.replace('/*TRAINER*/',trainer).replace('/*STYLE*/',Path('../src/styles.css').read_text())
     Path('eixo.html').write_text(source.replace('/*DATA*/',data).replace('/*COLORS*/',palette))

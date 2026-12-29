@@ -1,3 +1,4 @@
+import { renderAbout } from "./about.js";
 import { QrDialog } from "./ui/qr-dialog.js";
 import { QrLink } from "./network/qr-link.js";
 import { isPrivateIPv4 } from "./network/local-address.js";
@@ -22,6 +23,7 @@ export class ChessApp {
       new Peer(url, events, online, guided),
   ) {
     this.root = root;
+    this.title = root.ownerDocument.title;
     this.env = environment;
     this.view = new View(root);
     this.qr = new QrDialog(root, environment);
@@ -36,11 +38,14 @@ export class ChessApp {
     if (!compressed && !location.hash.startsWith(Invitation.prefix)) return;
     const link = location.href;
     history.replaceState(null, "", location.pathname + location.search);
+    if (compressed) this.view.page("Lendo convite…", "Só um instante.");
+    const pending = this.root.firstElementChild;
     try {
-      if (compressed) this.view.page("Lendo convite…", "Só um instante.");
       const decoded = compressed ? await QrLink.expand(link) : link;
+      if (pending !== this.root.firstElementChild) return;
       this.review(Invitation.parse(decoded, "offer"));
     } catch {
+      if (pending !== this.root.firstElementChild) return;
       this.view.page(
         "Confira o link",
         "Se recebeu uma resposta, cole o link na aba onde criou a partida. Para entrar, use o convite original.",
@@ -78,7 +83,14 @@ export class ChessApp {
     this.link = "";
     this.manualAddress = false;
   }
+  about() {
+    renderAbout(this.root, this.env);
+    this.env.scrollTo(0, 0);
+  }
   home() {
+    const fromAbout = this.root.classList.contains("about");
+    this.root.ownerDocument.body.classList.remove("reading");
+    this.root.ownerDocument.title = this.title;
     this.reset();
     this.view.page(
       "Vamos jogar?",
@@ -94,8 +106,12 @@ export class ChessApp {
       .querySelector(".copy")
       .insertAdjacentHTML(
         "beforeend",
-        '<nav class="utilities"><a href="./about.html">Sobre</a><button data-install>↓ Instalar Roque</button></nav>',
+        '<nav class="utilities"><a href="#sobre" data-action="about">Sobre</a><button data-install>↓ Instalar Roque</button></nav>',
       );
+    if (fromAbout)
+      this.root
+        .querySelector('[data-action="about"]')
+        .focus({ preventScroll: true });
   }
   lost(reason) {
     if (this.play?.match.game.result) return this.play.disconnect();
@@ -279,6 +295,12 @@ export class ChessApp {
         return;
       }
       if (!action) return;
+      if (event.target.closest("a")) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+      }
+      if (action === "about") return this.about();
       if (action === "home") return this.home();
       if (this.play) return this.play.action(action);
       if (this.training.action(action)) return;

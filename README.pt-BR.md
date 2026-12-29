@@ -17,7 +17,7 @@ Feito com HTML, CSS e JavaScript puros. O [leitor e gerador de QR](src/vendor/qr
 
 ## Instalação e uso offline
 
-Escolha **Instalar Roque** no início. No iPhone ou iPad, abra o Safari e toque em **Compartilhar → Adicionar à Tela de Início**. Depois da primeira carga completa, o jogo, a página [Sobre](https://luisclicio.github.io/roque-game/about.html) e o treino abrem sem internet. Para jogar a dois, os aparelhos ainda precisam se comunicar. Feche todas as abas e janelas do Roque para aplicar uma atualização pendente.
+Escolha **Instalar Roque** no início. No iPhone ou iPad, abra o Safari e toque em **Compartilhar → Adicionar à Tela de Início**. Depois da primeira carga completa, o jogo, a página [Sobre](https://luisclicio.github.io/roque-game/#sobre) e o treino abrem sem internet. Para jogar a dois, os aparelhos ainda precisam se comunicar. Feche todas as abas e janelas do Roque para aplicar uma atualização pendente.
 
 ## Aprender a jogar
 

@@ -106,6 +106,14 @@ start_qr_match() {
 start_match() {
   host click '[data-action=host]'
   wait_for_link host
+  host eval 'window.initialOffer=document.querySelector("textarea").value;true'
+  host click '[data-action=qr]'
+  host wait 'dialog[open]'
+  host eval 'history.back()'
+  host wait --fn '!document.querySelector("dialog[open]") && document.querySelector("textarea")?.value===window.initialOffer'
+  host click '[data-action=answer]'
+  host eval 'history.back()'
+  host wait --fn 'document.querySelector("textarea")?.value===window.initialOffer'
   offer=$(host get value textarea)
   guest open about:blank
   guest open "$offer" >/dev/null
@@ -142,15 +150,17 @@ move host guest e2 e4
 move guest host e7 e5
 host wait --text 'e5'
 host wait --fn 'getComputedStyle(document.querySelector(".cell.hot")).backgroundColor === "rgb(193, 250, 96)"'
-host click '[data-action=confirm]'
-host click '[data-action=resume]'
+host eval 'history.back()'
+host wait '[data-action=resume]'
+host eval 'history.back()'
 host wait --text 'Sua vez'
 host click '[data-action=confirm]'
 host click '[data-action=resign]'
 relay host guest
 guest wait --text 'Você venceu'
 host wait --text 'Você desistiu'
-host click '[data-action=home]'
+host eval 'history.back()'
+host wait '[data-action=create]'
 host click "[data-action=create]"
 host click "#guided"
 host wait --fn '!document.querySelector("#online").checked'

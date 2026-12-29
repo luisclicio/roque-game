@@ -1,5 +1,9 @@
 # Developing Roque
 
+## Navigation
+
+Roque renders all screens inside the same main element. The About route is `#sobre`. The static `about.html` only preserves social previews and redirects old links. The browser keeps one temporary history entry away from home, including when a dialog is open. Back dismisses the current layer first. In a live game it prompts for resignation and a second Back resumes play. Results return to the home screen.
+
 ## Rules and networking
 
 Each browser validates legal moves against its own position. The game supports check, checkmate, stalemate, castling, promotion, en passant and resignation. Casual rules automatically draw on the third occurrence of a position, 50 moves per player without a capture or pawn move, or common insufficient-material endings. The material check covers bare kings, a single bishop or knight against a king, and only bishops on squares of the same color besides the kings. Arbitrary locked positions are not adjudicated.
