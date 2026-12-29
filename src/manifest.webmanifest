@@ -11,13 +11,44 @@
   "theme_color": "#192127",
   "categories": ["games", "education"],
   "icons": [
-    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "icons/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
     {
       "src": "icons/maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/desktop.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Tabuleiro e histórico de jogadas no computador"
+    },
+    {
+      "src": "screenshots/match.png",
+      "sizes": "390x900",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Partida de xadrez no celular"
+    },
+    {
+      "src": "screenshots/opening.png",
+      "sizes": "390x900",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Exercício de abertura guiada"
     }
   ]
 }

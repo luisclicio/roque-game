@@ -50,17 +50,16 @@ export class Navigation {
     }
   }
   back() {
-    const { root, play, training } = this.app;
+    const { root, training } = this.app;
     const dialog = this.env.document.querySelector("dialog[open]");
     if (dialog) {
       if (root.contains(dialog)) this.app.qr.close();
       else dialog.close();
       return;
     }
-    if (play && !play.match.game.result) return play.back();
+
     if (training.session && root.querySelector(".library"))
       return training.action("learn");
-    if (root.querySelector('[data-action="show"]')) return this.app.share("w");
-    this.app.home();
+    this.app.back();
   }
 }

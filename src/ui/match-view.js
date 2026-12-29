@@ -1,10 +1,14 @@
 import { piece } from "./art.js";
 import { names } from "./board.js";
-import { button } from "./view.js";
-
-const letters = { R: "T", N: "C", B: "B", Q: "D", K: "R" };
-const translate = (move) =>
-  move?.san.replace(/[RNBQK]/g, (p) => letters[p]) ?? "";
+import {
+  btn,
+  icon,
+  mini,
+  moves as log,
+  translated,
+  labels,
+  clock,
+} from "./components.js";
 const reasons = {
   mate: "Xeque-mate. O rei está sob ataque e não tem defesa.",
   stalemate:
@@ -13,30 +17,27 @@ const reasons = {
   repetition: "A mesma posição apareceu três vezes.",
   fifty: "Foram 50 jogadas de cada lado sem capturas nem avanço de peão.",
 };
-function history(moves) {
-  if (!moves.length) return "<p>Aguardando a primeira jogada.</p>";
-  const rows = [];
-  for (let i = 0; i < moves.length; i += 2) {
-    rows.push(
-      `<div><span>${i / 2 + 1}.</span><span class="${i === moves.length - 1 ? "latest" : ""}">${translate(moves[i])}</span><strong class="${i === moves.length - 2 ? "latest" : ""}">${translate(moves[i + 1])}</strong></div>`,
-    );
-  }
-  return '<div class="moves">' + rows.join("") + "</div>";
-}
-function player(me, white, turn, check, computer) {
-  const avatar = piece(white ? "p" : "P").replace(
-    "<svg",
-    '<svg style="background:' + (white ? "white" : "var(--black)") + '"',
-  );
-  return `<div class="person ${me ? "me" : "them"}">${avatar}${me ? "Você · " : computer ? "Computador · " : ""}${white ? "Brancas" : "Pretas"}${me ? '<b class="' + (check ? "alert" : "") + '">' + turn + "</b>" : ""}</div>`;
-}
 export class MatchView {
   constructor(view) {
     this.view = view;
   }
   render(
     match,
-    { guided, connected, recovering, selected, promotion, confirming, message },
+    {
+      guided,
+      connected,
+      recovering,
+      selected,
+      promotion,
+      confirming,
+      message,
+      pending,
+      panelName,
+      hiddenTips,
+      score,
+      duration,
+      round,
+    },
   ) {
     const { game, side, myTurn } = match;
     const { position, check, result, moves } = game;
@@ -62,6 +63,22 @@ export class MatchView {
       hot: selected != null ? [selected] : last ? [last.from, last.to] : [],
       dots: guided ? targets.map((m) => m.to) : [],
     };
+    const status =
+      (match.computer
+        ? labels[match.level]
+        : this.view.online
+          ? "Internet"
+          : "Rede local") +
+      " · Rodada " +
+      round +
+      " · " +
+      (guided ? "Com guia" : "Sem guia");
+    const context = (this.view.context = {
+      game,
+      side,
+      network: !match.computer,
+      status,
+    });
     if (result) {
       const won = result.winner === side;
       const title = !result.winner
@@ -100,8 +117,11 @@ export class MatchView {
         ]);
         if (invited) actions.push(["Recusar", "decline"]);
       }
-      actions.push(["Voltar ao início", "home"]);
-      return this.view.page(title, body + " " + status, actions, { board });
+      actions.push(["Revisar partida", "replay"], ["Voltar ao início", "home"]);
+      return this.view.page(title, body + " " + status, actions, {
+        board,
+        summary: `<div class="summary"><b>Você ${score.join(" × ")} ${match.computer ? "Computador" : "Oponente"}</b><small>${icon("clock")}${clock(duration)} · ${game.history.length} lances</small></div>`,
+      });
     }
     if (recovering)
       return this.view.page(
@@ -126,30 +146,77 @@ export class MatchView {
       return this.view.page(
         "Promover peão",
         "Escolha uma peça para substituir seu peão.",
-        Array.from("qrbn", (p) => [names[p], "promote-" + p]),
+        [
+          ...Array.from("qrbn", (p) => [names[p], "promote-" + p]),
+          ["Cancelar", "cancel"],
+        ],
         { board: { ...board, hot: [promotion] } },
       );
-    const turn = myTurn
-      ? check
-        ? "Xeque"
-        : "Sua vez"
-      : match.computer
-        ? "Pensando…"
-        : "Aguarde";
-    const tips = message || (guided ? this.hint(match, selected) : "");
-    const mode = guided ? "Com guia" : "Sem guia";
+    if (pending)
+      return this.view.page(
+        "Confirmar lance?",
+        "",
+        [
+          ["Confirmar", "commit"],
+          ["Cancelar", "cancel"],
+        ],
+        { board: { ...board, hot: [pending.from, pending.to] } },
+      );
+    if (panelName === "options")
+      return this.view.page(
+        "Partida",
+        status,
+        [
+          ["Continuar jogando", "resume"],
+          ["Preferências", "settings"],
+          ...(match.computer ? [["Salvar e sair", "save"]] : []),
+          ["Desistir", "confirm"],
+        ],
+        { board },
+      );
+    if (panelName === "moves")
+      return this.view.screen(
+        "move-list",
+        "<h1>Jogadas</h1><p>Escolha um lance para revisar a posição.</p>" +
+          log(game) +
+          btn("resume", "Continuar jogando", "cta"),
+        board,
+        context,
+      );
+    const n = game.history.length;
     const panel =
-      player(false, side === "b", null, false, match.computer) +
-      player(true, side === "w", turn, myTurn && check) +
-      `<section>${tips ? `<p class="tip" role="status">${tips}</p>` : ""}<b>Jogadas</b><span class="mode">${mode}</span>${history(game.history)}</section>` +
-      button("Desistir", "confirm");
-    this.view.render(
-      panel,
-      { ...board, interactive: myTurn },
-      { playing: true },
-    );
-    const list = this.view.root.querySelector(".moves");
-    if (list) list.scrollTop = list.scrollHeight;
+      '<div class="desktop"><h1>Partida</h1><p>' +
+      status +
+      "</p></div>" +
+      (guided
+        ? btn(
+            "tips",
+            hiddenTips ? "Mostrar dica" : this.hint(match, selected),
+            "tip tipbox",
+          )
+        : "") +
+      '<div class="bar">' +
+      btn(
+        "moves",
+        icon("history") +
+          "Jogadas" +
+          (last ? " · " + Math.ceil(n / 2) + ". " + translated(last.san) : ""),
+        "link",
+      ) +
+      (match.computer
+        ? btn(
+            "undo",
+            icon("undo") + "Desfazer",
+            "link",
+            n < (side === "b" ? 2 : 1),
+          )
+        : "") +
+      mini("options", "more", "Opções da partida") +
+      '</div><div class="desktop">' +
+      log(game) +
+      "</div>";
+    this.view.screen("play", panel, { ...board, interactive: myTurn }, context);
+    this.view.feedback(message);
   }
   hint(match, selected) {
     const { game, myTurn } = match;

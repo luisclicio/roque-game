@@ -1,3 +1,4 @@
+import { InstallGuide } from "./ui/install-guide.js";
 export function registerOffline() {
   if (
     !navigator.serviceWorker ||
@@ -16,47 +17,59 @@ export function registerOffline() {
 }
 export class Installation {
   #prompt;
+  #busy = false;
+  #guide = new InstallGuide();
   constructor() {
     registerOffline();
-    if (
-      navigator.standalone ||
-      matchMedia("(display-mode: standalone)").matches
-    )
-      document.body.classList.add("installed");
+    const standalone = matchMedia("(display-mode: standalone)");
+    const sync = () =>
+      document.body.classList.toggle(
+        "installed",
+        standalone.matches || navigator.standalone === true,
+      );
+    sync();
+    standalone.addEventListener?.("change", sync);
     window.addEventListener("beforeinstallprompt", (event) => {
       event.preventDefault();
       this.#prompt = event;
+      if (this.#guide.dialog?.open) this.#guide.offer(() => this.install());
     });
     window.addEventListener("appinstalled", () => {
       this.#prompt = null;
       document.body.classList.add("installed");
-      document.querySelector(".install-help")?.close();
+      this.#guide.close();
+      const feedback = document.querySelector(".home .feedback");
+      if (document.querySelector(".utilities") && feedback)
+        feedback.textContent = "Roque instalado.";
     });
     document.addEventListener("click", (event) => {
-      if (event.target.closest("[data-install]")) this.install();
+      const button = event.target.closest("[data-install]");
+      if (
+        button &&
+        !this.#busy &&
+        !document.body.classList.contains("installed")
+      )
+        this.#guide.open(this.#prompt ? () => this.install() : null);
     });
   }
   async install() {
+    if (this.#busy || document.body.classList.contains("installed")) return;
     const prompt = this.#prompt;
+    if (!prompt) return;
     this.#prompt = null;
-    if (prompt) {
-      try {
-        await prompt.prompt();
-        await prompt.userChoice;
-        return;
-      } catch {
-        /* Fall back to browser instructions. */
-      }
+    this.#busy = true;
+    const button = this.#guide.dialog.querySelector("[data-confirm-install]");
+    button.disabled = true;
+    try {
+      await prompt.prompt();
+      await prompt.userChoice;
+      this.#guide.close();
+    } catch {
+      if (button.isConnected && !document.body.classList.contains("installed"))
+        this.#guide.offer(null);
+    } finally {
+      button.disabled = false;
+      this.#busy = false;
     }
-    const apple =
-      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const dialog = document.createElement("dialog");
-    dialog.className = "qr install-help";
-    dialog.setAttribute("aria-labelledby", "install-title");
-    dialog.innerHTML = `<h2 id="install-title">Instalar Roque</h2><p>${apple ? "Abra o Roque no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início." : "Abra o menu do navegador e procure Instalar aplicativo ou Adicionar à tela inicial. Se a opção não aparecer, tente abrir o jogo no Chrome ou Edge."}</p><p>Depois da primeira carga completa, você pode treinar sem internet.</p><form method="dialog" class="actions"><button class="primary">Entendi</button></form>`;
-    dialog.onclose = () => dialog.remove();
-    document.body.append(dialog);
-    dialog.showModal();
   }
 }

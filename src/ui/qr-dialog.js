@@ -36,6 +36,16 @@ export class QrDialog {
     dialog.showModal();
     return dialog;
   }
+  async display(image, link) {
+    const { default: encode } = await import("../vendor/qr/index.js");
+    const text = await QrLink.compact(link);
+    image.src = encode(text, "data-url", {
+      border: 4,
+      scale: 6,
+      ecc: text.length > 2200 ? "low" : "medium",
+    });
+    image.hidden = false;
+  }
   async show(link, guest) {
     const dialog = this.#open(
       guest ? "Sua resposta" : "Seu convite",
@@ -47,15 +57,8 @@ export class QrDialog {
     );
     const image = dialog.querySelector("img");
     try {
-      const { default: encode } = await import("../vendor/qr/index.js");
-      const text = await QrLink.compact(link);
+      await this.display(image, link);
       if (dialog !== this.#dialog) return;
-      image.src = encode(text, "data-url", {
-        border: 4,
-        scale: 6,
-        ecc: text.length > 2200 ? "low" : "medium",
-      });
-      image.hidden = false;
       if (!guest)
         dialog
           .querySelector(".actions")

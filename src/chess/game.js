@@ -57,9 +57,19 @@ export class Game {
     );
     if (!move) return false;
     const san = notation(this.position, this.moves, move);
+    const target = this.position.board[to];
+    const captured =
+      target !== " "
+        ? target
+        : this.position.board[from].toLowerCase() === "p" && from % 8 !== to % 8
+          ? this.position.side === "w"
+            ? "p"
+            : "P"
+          : null;
     this.#update(this.position.after(move));
     this.history.push({
       ...move,
+      captured,
       san:
         san + (this.check ? (this.result?.reason === "mate" ? "#" : "+") : ""),
     });

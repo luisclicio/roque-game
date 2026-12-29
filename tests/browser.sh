@@ -29,7 +29,7 @@ relay() {
 wait_for_link() {
   "$1" wait --fn 'document.querySelector("textarea[readonly]") !== null || document.querySelector("h1")?.textContent === "Não foi possível conectar"'
   if [[ $("$1" get count 'textarea[readonly]') != 1 ]]; then
-    "$1" get text .copy >&2
+    "$1" get text .panel >&2
     exit 1
   fi
 }
@@ -65,9 +65,9 @@ host click '[data-action=home]'
 # Feed rendered QR pixels into the other browser's camera input.
 scan_code() {
   local sender=$1 receiver=$2 target=$3 img
-  "$sender" click '[data-action=qr]'
-  "$sender" wait --fn 'document.querySelector("dialog img")?.naturalWidth > 0'
-  img=$("$sender" eval 'document.querySelector("dialog img").src')
+
+  "$sender" wait --fn 'document.querySelector("img.code")?.naturalWidth > 0'
+  img=$("$sender" eval 'document.querySelector("img.code").src')
   [[ $img =~ ^\"data:image/gif\;base64,[A-Za-z0-9+/=]+\"$ ]] || return 1
   printf "%s" "(async()=>{
     const img = new Image();
@@ -94,6 +94,7 @@ start_qr_match() {
   host click '[data-action=host]'
   wait_for_link host
   guest open "$url"
+  guest click "[data-action=friends]"
   guest click '[data-action=join]'
   scan_code host guest scan-invite
   guest wait --text 'Cloudflare'
@@ -111,6 +112,7 @@ start_match() {
   host wait 'dialog[open]'
   host eval 'history.back()'
   host wait --fn '!document.querySelector("dialog[open]") && document.querySelector("textarea")?.value===window.initialOffer'
+  host click summary
   host click '[data-action=answer]'
   host eval 'history.back()'
   host wait --fn 'document.querySelector("textarea")?.value===window.initialOffer'
@@ -121,6 +123,7 @@ start_match() {
   if [[ ${1:-} == online ]]; then guest wait --text 'Cloudflare'; fi
   guest click '[data-action=accept]'
   wait_for_link guest
+  guest click summary
   answer=$(guest get value textarea)
   host click '[data-action=answer]'
   host fill textarea "$answer" >/dev/null
@@ -135,6 +138,7 @@ move() {
   "$player" click "[data-square=$to]"
   relay "$player" "$opponent"
 }
+host click "[data-action=friends]"
 host click "[data-action=create]"
 start_match
 host set viewport 568 320
@@ -149,18 +153,20 @@ host wait --fn 'document.querySelectorAll(".target").length===0'
 move host guest e2 e4
 move guest host e7 e5
 host wait --text 'e5'
-host wait --fn 'getComputedStyle(document.querySelector(".cell.hot")).backgroundColor === "rgb(193, 250, 96)"'
+host wait --fn 'document.querySelectorAll(".cell.hot").length===2 && getComputedStyle(document.querySelector(".cell.hot")).backgroundColor === "rgb(145, 173, 108)"'
 host eval 'history.back()'
 host wait '[data-action=resume]'
 host eval 'history.back()'
 host wait --text 'Sua vez'
+host click "[data-action=options]"
 host click '[data-action=confirm]'
 host click '[data-action=resign]'
 relay host guest
 guest wait --text 'Você venceu'
 host wait --text 'Você desistiu'
 host eval 'history.back()'
-host wait '[data-action=create]'
+host wait "[data-action=friends]"
+host click "[data-action=friends]"
 host click "[data-action=create]"
 host click "#guided"
 host wait --fn '!document.querySelector("#online").checked'

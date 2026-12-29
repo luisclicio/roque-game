@@ -1,3 +1,7 @@
+import { Records, replay, example } from "./records.js";
+import { Review } from "./ui/review.js";
+import { icon, btn } from "./ui/components.js";
+import { enableDrag } from "./ui/effects.js";
 import { renderAbout } from "./about.js";
 import { QrDialog } from "./ui/qr-dialog.js";
 import { QrLink } from "./network/qr-link.js";
@@ -25,7 +29,17 @@ export class ChessApp {
     this.root = root;
     this.title = root.ownerDocument.title;
     this.env = environment;
-    this.view = new View(root);
+    this.records = new Records(environment);
+    this.view = new View(root, this.records);
+    enableDrag(root, () => this.play);
+    root.addEventListener("change", ({ target }) => {
+      const key = target.dataset.pref;
+      if (!Object.hasOwn(this.records.prefs, key)) return;
+      this.records.prefs[key] = target.checked;
+      root.classList.toggle("plain", !this.records.prefs.coords);
+      root.classList.toggle("contrast", this.records.prefs.contrast);
+      this.records.persist();
+    });
     this.qr = new QrDialog(root, environment);
     this.training = new TrainingController(this.view);
     this.createPeer = createPeer;
@@ -74,6 +88,8 @@ export class ChessApp {
     );
   }
   reset() {
+    this.previous = null;
+    this.reviewing = null;
     this.qr.close();
     this.view.online = this.view.solo = false;
     this.play?.close();
@@ -85,6 +101,11 @@ export class ChessApp {
   }
   about() {
     renderAbout(this.root, this.env);
+    this.root
+      .querySelector("#share")
+      .insertAdjacentHTML("afterbegin", icon("share"));
+    this.root.querySelector("nav a").innerHTML =
+      icon("back") + "Voltar ao jogo";
     this.env.scrollTo(0, 0);
   }
   home() {
@@ -92,22 +113,7 @@ export class ChessApp {
     this.root.ownerDocument.body.classList.remove("reading");
     this.root.ownerDocument.title = this.title;
     this.reset();
-    this.view.page(
-      "Vamos jogar?",
-      "Convide alguém, enfrente o computador ou aprenda no seu ritmo.",
-      [
-        ["Criar partida", "create"],
-        ["Entrar com convite", "join"],
-        ["Jogar contra o computador", "solo"],
-        ["Aprender a jogar", "learn"],
-      ],
-    );
-    this.root
-      .querySelector(".copy")
-      .insertAdjacentHTML(
-        "beforeend",
-        '<nav class="utilities"><a href="#sobre" data-action="about">Sobre</a><button data-install>↓ Instalar Roque</button></nav>',
-      );
+    this.view.menu("home");
     if (fromAbout)
       this.root
         .querySelector('[data-action="about"]')
@@ -227,21 +233,31 @@ export class ChessApp {
   }
   share(side) {
     const host = side === "w";
-    this.view.page(
-      host ? "Convide alguém" : "Envie a resposta",
-      host
-        ? this.manualAddress
-          ? "Este convite inclui seu IP local. Compartilhe só com quem vai jogar."
-          : "Mostre o QR Code ou envie o link. Depois, receba a resposta nesta aba."
-        : "Mostre o QR Code ou envie a resposta a quem criou a partida. Aguarde nesta aba.",
-      [
-        ["Mostrar QR Code", "qr"],
-        [host ? "Copiar convite" : "Copiar resposta", "copy"],
-        ...(host ? [["Já tenho a resposta", "answer"]] : []),
-        cancel,
-      ],
-      { field: host ? "Convite" : "Resposta", output: this.link },
+    const description = host
+      ? this.manualAddress
+        ? "Este convite inclui seu IP local. Compartilhe só com quem vai jogar."
+        : "Etapa 1 de 3 · Peça à outra pessoa para ler o código."
+      : "Etapa 2 de 3 · Mostre a resposta a quem criou a partida e aguarde aqui.";
+    this.view.screen(
+      "invite",
+      `<h1>${host ? "Mostre o convite" : "Envie a resposta"}</h1><p>${description}</p>
+ <button class="expand-code" data-action="qr" aria-label="Ampliar QR Code"><img class="code" alt="QR Code da partida" hidden></button>
+ ${host ? btn("scan-answer", "Ler resposta", "cta") : ""}
+ <details><summary>${icon("link")}Usar link</summary>
+ <textarea readonly rows="2" aria-label="${host ? "Convite" : "Resposta"}"></textarea>
+ ${btn("copy", host ? "Copiar convite" : "Copiar resposta", "cta")}
+ ${host ? btn("answer", "Já tenho a resposta") : ""}</details>`,
+      undefined,
+      { status: this.view.online ? "Internet" : "Rede local" },
     );
+    const image = this.root.querySelector(".code");
+    this.root.querySelector("textarea").value = this.link;
+    this.qr.display(image, this.link).catch(() => {
+      if (!image.isConnected) return;
+      image.parentElement.remove();
+      this.root.querySelector("details").open = true;
+      this.view.feedback("QR Code indisponível. Compartilhe o link.");
+    });
   }
   async copy() {
     const peer = this.peer;
@@ -282,6 +298,36 @@ export class ChessApp {
     if (this.play) return this.play.select(index);
     this.training.select(index);
   }
+  back() {
+    if (this.view.name === "settings") {
+      this.root.replaceChildren(...this.previous.nodes);
+      this.root.className = this.previous.classes;
+      this.view.name = this.previous.name;
+      this.root.classList.toggle("plain", !this.records.prefs.coords);
+      this.root.classList.toggle("contrast", this.records.prefs.contrast);
+      this.previous = null;
+      if (this.play) this.play.render();
+      return;
+    }
+    if (this.reviewing) {
+      this.reviewing = null;
+      return this.view.menu("history");
+    }
+    if (this.play && (!this.play.match.game.result || this.play.review))
+      return this.play.back();
+    if (this.root.querySelector('[data-action="show"]')) {
+      this.share("w");
+      this.root.querySelector("details").open = true;
+      return;
+    }
+    if (this.root.querySelector("details[open]")) {
+      this.root.querySelector("details").open = false;
+      return;
+    }
+    if (this.root.querySelector("#online,[data-action=generate]"))
+      return this.view.menu("friends");
+    this.home();
+  }
   click(event) {
     const cell = event.target.closest("button[data-index]");
     const action = event.target.closest("[data-action]")?.dataset.action;
@@ -302,7 +348,50 @@ export class ChessApp {
       }
       if (action === "about") return this.about();
       if (action === "home") return this.home();
+      if (action === "save" && this.play?.match.computer) {
+        if (this.records.persist()) return this.home();
+        return this.view.feedback("Não foi possível salvar neste aparelho.");
+      }
+      if (action === "back") return this.back();
+      if (action === "settings") {
+        this.play?.close();
+        this.previous = {
+          name: this.view.name,
+          classes: this.root.className,
+          nodes: [...this.root.childNodes],
+        };
+        return this.view.menu("settings");
+      }
       if (this.play) return this.play.action(action);
+      if (this.reviewing) return this.reviewing.action(action);
+      if (action === "history" || action === "friends")
+        return this.view.menu(action);
+      if (action === "example" || action.startsWith("past")) {
+        const record = this.records.archive[Number(action.slice(4))];
+        try {
+          this.reviewing = new Review(
+            this.view,
+            record ? replay(record.moves) : example,
+            record?.side ?? "w",
+            undefined,
+            Boolean(record && record.level == null),
+          );
+        } catch {
+          this.view.feedback("Partida indisponível.");
+        }
+        return;
+      }
+      if (/^(color|level)\d$/.test(action)) {
+        this[action.slice(0, -1)] = Number(action.at(-1));
+        this.view.menu(
+          "solo",
+          this.color,
+          this.level,
+          this.root.querySelector("#guided").checked,
+        );
+        this.root.querySelector('[data-action="' + action + '"]').focus();
+        return;
+      }
       if (this.training.action(action)) return;
       const input = this.root.querySelector("textarea")?.value;
       switch (action) {
@@ -347,27 +436,31 @@ export class ChessApp {
             { connectionOption: true },
           );
         case "solo":
+          this.color = 0;
+          this.level = 1;
+          return this.view.menu("solo");
+        case "start":
+        case "continue": {
+          const saved = action === "continue" ? this.records.saved : null;
+          const side =
+            saved?.side ??
+            (this.color === 2
+              ? Math.random() < 0.5
+                ? "w"
+                : "b"
+              : this.color
+                ? "b"
+                : "w");
+          const match = new ComputerMatch(
+            side,
+            saved?.guided ?? this.root.querySelector("#guided").checked,
+            saved?.level ?? this.level,
+          );
+          if (saved) match.game = replay(saved.moves);
           this.view.solo = true;
-          return this.view.page(
-            "Contra o computador",
-            "As brancas começam. Ative o modo guiado para ver dicas e destinos possíveis.",
-            [
-              ["Jogar de brancas", "white"],
-              ["Jogar de pretas", "black"],
-              cancel,
-            ],
-            { solo: true },
-          );
-        case "white":
-        case "black":
-          this.play = new PlayController(
-            new ComputerMatch(
-              action === "white" ? "w" : "b",
-              this.root.querySelector("#guided").checked,
-            ),
-            this.view,
-          );
+          this.play = new PlayController(match, this.view, saved?.duration);
           return this.play.render();
+        }
         case "host":
           this.guided = this.root.querySelector("#guided").checked;
           return this.prepare(null, this.root.querySelector("#online").checked);

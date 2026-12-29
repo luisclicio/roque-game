@@ -924,3 +924,48 @@ main.about {
   color: var(--dim);
   font-size: 14px;
 }
+.utilities [data-install] svg,
+.install-help svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.utilities [data-install] svg {
+  margin-right: 6px;
+}
+dialog.install-help {
+  text-align: left;
+  padding: clamp(18px, 5vw, 28px);
+  width: min(440px, 94vw);
+}
+.install-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.install-heading .logo {
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--black);
+}
+.install-help p {
+  font-size: 14px;
+  margin: 16px 0 20px;
+}
+.install-help [hidden] {
+  display: none;
+}
+.install-help .primary svg {
+  margin-right: 6px;
+}
+.install-help .actions {
+  margin: 0;
+}
+@media (max-width: 540px) {
+  dialog.install-help {
+    margin: auto 0 0;
+    width: 100%;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}

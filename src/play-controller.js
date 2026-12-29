@@ -1,3 +1,6 @@
+import { effects } from "./ui/effects.js";
+import { Review } from "./ui/review.js";
+import { replay } from "./records.js";
 import { color } from "./chess/position.js";
 import { MatchView } from "./ui/match-view.js";
 
@@ -12,7 +15,12 @@ export class PlayController {
   selected = null;
   promotion = null;
   confirming = false;
-  constructor(match, view) {
+  score = [0, 0];
+  round = 1;
+  constructor(match, view, duration = 0) {
+    this.started = Date.now() - 1000 * duration;
+    this.current = match.game;
+    this.screen = view;
     this.match = match;
     this.view = new MatchView(view);
   }
@@ -27,8 +35,32 @@ export class PlayController {
   }
   render(message = "") {
     this.close();
+    const { game, side } = this.match;
+    if (game !== this.current) {
+      this.current = game;
+      this.round++;
+      this.started = Date.now();
+      this.completed = false;
+      this.previousCount = undefined;
+      this.review = null;
+    }
+    const duration = Math.floor((Date.now() - this.started) / 1000);
+    const changed = game.history.length !== this.previousCount;
+    if (game.result && !this.completed) {
+      this.completed = true;
+      this.duration = duration;
+      if (game.result.winner) this.score[game.result.winner === side ? 0 : 1]++;
+      this.screen.records.record(this.match, duration);
+      this.panelName = this.review = this.pending = null;
+    } else if (changed && this.match.computer && !game.result)
+      this.screen.records.record(this.match, duration);
+    const moved = game.history.length > this.previousCount;
+    this.previousCount = game.history.length;
+    if (this.review && !this.recovering) return;
+    this.review = null;
     if (
       this.match.computer &&
+      !this.panelName &&
       !this.match.myTurn &&
       !this.match.game.result &&
       !this.confirming
@@ -50,7 +82,15 @@ export class PlayController {
       promotion: this.promotion,
       confirming: this.confirming,
       message,
+      panelName: this.panelName,
+      pending: this.pending,
+      hiddenTips: this.hiddenTips,
+      score: this.score,
+      duration: this.duration,
+      round: this.round,
     });
+    if (moved)
+      effects(this.screen.root, this.screen.records.prefs, game.history.at(-1));
   }
   receive(packet) {
     this.match.receive(packet);
@@ -81,12 +121,22 @@ export class PlayController {
     }
     this.render();
   }
-  commit(move) {
+  commit(move, approved = false) {
+    if (!approved && this.screen.records.prefs.confirm) {
+      this.promotion = null;
+      this.pending = move;
+      return this.render();
+    }
+    this.pending = null;
     this.match.play(move);
     this.selected = this.promotion = null;
     this.render();
   }
   back() {
+    if (this.review || this.panelName || this.pending) {
+      this.review = this.panelName = this.pending = null;
+      return this.render();
+    }
     if (this.promotion !== null) {
       this.promotion = this.selected = null;
       return this.render();
@@ -95,6 +145,35 @@ export class PlayController {
   }
   action(name) {
     if (this.recovering) return;
+    if (this.review) return this.review.action(name);
+    if (name === "tips") this.hiddenTips = !this.hiddenTips;
+    if (name === "options" || name === "moves") this.panelName = name;
+    if (name === "resume" || name === "confirm") this.panelName = null;
+    if (name === "cancel") this.pending = this.selected = this.promotion = null;
+    if (name === "commit" && this.pending)
+      return this.commit(this.pending, true);
+    const { game, side } = this.match;
+    if (name === "replay" || name.startsWith("ply")) {
+      this.close();
+      this.review = new Review(
+        this.screen,
+        game,
+        side,
+        name === "replay" ? game.history.length : Number(name.slice(3)),
+        !this.match.computer,
+      );
+      return;
+    }
+    if (
+      name === "undo" &&
+      this.match.computer &&
+      game.history.length >= (side === "b" ? 2 : 1)
+    ) {
+      this.selected = null;
+      this.match.game = this.current = replay(
+        game.history.slice(0, this.match.myTurn ? -2 : -1),
+      );
+    }
     if (this.connected && name === "rematch") this.match.offerRematch();
     if (this.connected && name === "decline") this.match.declineRematch();
     if (name === "confirm") this.confirming = true;

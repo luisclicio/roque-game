@@ -1,0 +1,699 @@
+main.eixo {
+  display: block;
+  margin: auto;
+  max-width: 1440px;
+  padding: 0 5%;
+  font-family: Inter, system-ui, sans-serif;
+}
+.eixo .top,
+.eixo .tools,
+.eixo footer,
+.eixo .bar,
+.eixo .player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eixo .top {
+  height: 80px;
+  border-bottom: 1px solid var(--line);
+}
+.eixo .tools {
+  margin-left: auto;
+}
+.eixo .layout {
+  display: grid;
+  grid-template-columns: 56% 44%;
+  align-items: center;
+  min-height: calc(100svh - 80px);
+  padding: 32px 0;
+}
+.eixo .stage {
+  width: min(90%, 72svh);
+  margin: auto;
+  min-width: 0;
+}
+.eixo.match .stage {
+  width: min(90%, calc(100svh - 254px));
+  min-width: min(360px, 96%);
+}
+.eixo .panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 5% 12px 13%;
+  min-height: min(70vh, 630px);
+  border-left: 1px solid var(--line);
+  gap: 12px;
+  min-width: 0;
+}
+.eixo .board {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-shadow: 0 12px 36px #080f1329;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.eixo .board .cell.hot {
+  background: #b1cb83;
+}
+.eixo .board .cell.hot.dark {
+  background: #91ad6c;
+}
+.eixo .board .cell svg {
+  pointer-events: none;
+}
+.eixo .board button {
+  touch-action: none;
+  cursor: grab;
+}
+.eixo.plain .cell :is(span, small) {
+  display: none;
+}
+.eixo.contrast {
+  --light: white;
+  --dark: #70868f;
+}
+.eixo h1 {
+  font-size: clamp(26px, 2.55vw, 38px);
+  line-height: 1.13;
+  letter-spacing: -1px;
+}
+.eixo p {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+.eixo small {
+  display: block;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.45;
+}
+.eixo button:not(.cell) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  font-size: 15px;
+  min-height: 48px;
+  grid-area: auto;
+  border-radius: 12px;
+}
+.eixo button:not(.cell):hover {
+  background: #28353c;
+}
+.eixo button:disabled {
+  opacity: 0.5;
+}
+.eixo button:not(.cell) svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.eixo button.choice {
+  padding: 18px;
+  gap: 16px;
+  text-align: left;
+  justify-content: flex-start;
+  background: #202b32;
+  min-height: 82px;
+  font-size: 17px;
+}
+.eixo .choice svg:first-child {
+  height: 26px;
+  width: 26px;
+  color: var(--accent);
+}
+.eixo .choice svg:last-child {
+  margin-left: auto;
+}
+.eixo .choice small {
+  margin-top: 4px;
+}
+.eixo button.cta,
+.eixo button.cta:hover {
+  background: var(--accent);
+  color: var(--black);
+  border-color: transparent;
+}
+.eixo button.cta:hover {
+  filter: brightness(0.94);
+}
+.eixo button.cta :is(small, svg) {
+  color: #263722;
+}
+.eixo button.mini {
+  padding: 0;
+  width: 44px;
+  min-height: 44px;
+}
+.eixo footer,
+.eixo .bar {
+  justify-content: space-between;
+}
+.eixo button.link {
+  font-size: 14px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--dim);
+}
+.eixo .link:hover {
+  color: var(--ink);
+}
+.eixo footer {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 14px;
+}
+.eixo .connection {
+  margin: 0;
+  min-height: 42px;
+}
+.eixo .connection input {
+  margin-left: auto;
+}
+.eixo .code {
+  align-self: center;
+  width: min(172px, 100%);
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+.eixo fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+.eixo legend {
+  margin-bottom: 10px;
+  color: var(--dim);
+}
+.eixo .group,
+.eixo .log {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.eixo fieldset:nth-of-type(2) .group {
+  grid-template-columns: 1fr 1fr;
+}
+.eixo .group button {
+  padding: 0 5px;
+  font-size: 14px;
+}
+.eixo button.chosen {
+  background: #334239;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.eixo .player {
+  height: 54px;
+}
+.eixo .player i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--black);
+  border: 1px solid var(--line);
+}
+.eixo .player i.pale {
+  background: white;
+}
+.eixo .player svg {
+  width: 24px;
+}
+.eixo .player b {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 14px;
+}
+.eixo .taken {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--dim);
+}
+.eixo .taken svg {
+  width: 19px;
+  margin-left: -6px;
+  background: var(--dark);
+  border-radius: 4px;
+}
+.eixo .taken svg:last-child {
+  margin-right: 6px;
+}
+.eixo .log {
+  position: relative;
+  max-height: 230px;
+  overflow: auto;
+  grid-template-columns: 38px 1fr 1fr;
+  align-items: center;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.eixo .log button {
+  min-height: 42px;
+}
+.eixo .bar > button:not(.mini, .link) {
+  flex: 1;
+}
+.eixo button.tipbox {
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  background: #28353c;
+  font-weight: 500;
+}
+.eixo .summary {
+  background: #243039;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+.eixo .summary small {
+  margin-top: 6px;
+}
+.eixo button.danger {
+  color: var(--danger);
+}
+.eixo [role="status"]:empty {
+  display: none;
+}
+.eixo input:not([type="checkbox"]) {
+  width: 100%;
+  background: #141a1d;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  color: white;
+  font-size: 16px;
+}
+@media (max-width: 820px) and (orientation: portrait), (max-width: 620px) {
+  main.eixo {
+    padding: 0 12px 12px;
+    max-width: 560px;
+  }
+  .eixo .top {
+    height: 62px;
+    gap: 6px;
+  }
+  .eixo .brand {
+    font-size: 20px;
+  }
+  .eixo .tools {
+    gap: 6px;
+  }
+  .eixo .tools small {
+    font-size: 12px;
+  }
+  .eixo .layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+  }
+  .eixo .stage {
+    width: min(100%, 34svh);
+    margin: 18px auto;
+  }
+  .eixo:not(.home, .match) .stage {
+    display: none;
+  }
+  .eixo.match .stage {
+    width: min(100%, calc(100svh - 298px));
+    min-width: min(100%, 245px);
+    margin: 0 auto;
+  }
+  .eixo .panel {
+    width: 100%;
+    min-height: 0;
+    padding: 8px 4px;
+    border: none;
+    gap: 10px;
+  }
+  .eixo:not(.home, .match) .panel {
+    padding-top: 32px;
+  }
+  .eixo h1 {
+    font-size: 26px;
+  }
+  .eixo p {
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .eixo button.choice {
+    min-height: 66px;
+    padding: 12px;
+    gap: 12px;
+    font-size: 16px;
+  }
+  .eixo .choice small {
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .eixo footer {
+    margin-top: 6px;
+    padding: 0;
+  }
+  .eixo .player {
+    height: 46px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .eixo .desktop {
+    display: none;
+  }
+  .eixo .bar {
+    gap: 6px;
+  }
+  .eixo button.link {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .eixo .log {
+    max-height: 152px;
+  }
+  .eixo.match:not(.play) .stage {
+    width: min(100%, 34svh);
+  }
+  .eixo .taken svg {
+    width: 14px;
+    margin-left: -7px;
+  }
+  .eixo .taken {
+    flex-wrap: wrap;
+    max-width: 38%;
+  }
+  .eixo .player b {
+    font-size: 12px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) and (min-width: 500px) {
+  .eixo .top {
+    height: 48px;
+  }
+  .eixo .layout {
+    min-height: 0;
+    padding: 4px;
+    grid-template-columns: 46% 54%;
+    display: grid;
+  }
+  .eixo .panel {
+    padding: 8px 12px;
+    max-height: calc(100svh - 65px);
+    overflow: auto;
+    justify-content: flex-start;
+    min-height: 0;
+  }
+  .eixo .stage,
+  .eixo.match .stage {
+    min-width: 0;
+    width: min(90%, calc(100svh - 142px));
+  }
+  .eixo .player {
+    height: 40px;
+  }
+  .eixo .desktop {
+    display: none;
+  }
+}
+.eixo button.choice.cta svg:first-child {
+  color: var(--black);
+}
+.eixo .cell :is(small, span) {
+  color: var(--black);
+  font-size: 2.05cqw;
+  font-weight: 600;
+  line-height: 1;
+}
+.eixo .cell span {
+  top: 3px;
+  left: 3px;
+}
+.eixo .cell small {
+  bottom: 3px;
+  right: 3px;
+}
+.eixo .player .taken {
+  min-width: 0;
+}
+.eixo .player .taken:empty {
+  display: none;
+}
+.eixo.match .panel .bar {
+  flex-wrap: wrap;
+}
+.eixo .bar .mini {
+  margin-left: auto;
+}
+.eixo .choice svg:first-child {
+  overflow: visible;
+}
+.eixo .player b,
+.eixo .player strong {
+  white-space: nowrap;
+}
+@media (max-width: 820px) and (orientation: portrait), (max-width: 620px) {
+  main.eixo:is(.friends, .create, .solo):not(.match, .home) .stage {
+    display: block;
+    width: min(100%, 28svh);
+    margin-bottom: 0;
+  }
+  .eixo:is(.friends, .create, .solo) .panel {
+    padding-top: 20px;
+  }
+  .eixo.match .top .tools small {
+    max-width: 135px;
+    text-align: right;
+  }
+  .eixo.play .stage {
+    width: min(100%, calc(100svh - 290px));
+  }
+  .eixo .player .taken {
+    max-width: 25%;
+  }
+  .eixo .panel button.tipbox {
+    min-height: 44px;
+    padding: 8px;
+  }
+}
+@media (max-width: 375px) {
+  .eixo .bar button.link svg {
+    display: none;
+  }
+  .eixo .tools small {
+    font-size: 11px;
+  }
+  .eixo .player {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .eixo .choice small {
+    font-size: 12px;
+  }
+  .eixo button.choice {
+    gap: 9px;
+  }
+  .eixo .choice svg:last-child {
+    width: 16px;
+  }
+  .eixo .player .taken {
+    max-width: 21%;
+  }
+  .eixo .player .taken svg {
+    width: 12px;
+  }
+  .eixo .top .brand {
+    font-size: 18px;
+  }
+}
+@media (max-height: 730px) and (orientation: portrait) {
+  main.eixo.home .stage {
+    width: clamp(90px, calc(100svh - 463px), 28svh);
+    margin: 10px auto;
+  }
+  main.eixo.home .choice {
+    min-height: 60px;
+    padding: 9px 11px;
+  }
+  main.eixo.home .panel {
+    gap: 8px;
+  }
+  main.eixo.home .panel p {
+    margin-bottom: 2px;
+  }
+  main.eixo.home footer {
+    margin-top: 2px;
+  }
+  main.eixo.solo .stage {
+    display: none;
+  }
+}
+@media (max-width: 820px) and (orientation: portrait) {
+  main.eixo.home:has([data-go="continue"]) .stage {
+    width: min(22svh, 100%);
+  }
+}
+.symbol {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.eixo label.connection .symbol,
+.eixo legend .symbol {
+  color: var(--dim);
+}
+.eixo legend .symbol,
+.about .symbol,
+.lesson .actions .symbol,
+.eixo .summary .symbol {
+  margin-right: 7px;
+}
+.eixo legend .symbol,
+.eixo .summary .symbol {
+  vertical-align: -4px;
+}
+.eixo .summary .symbol,
+.lesson .actions .symbol {
+  width: 16px;
+  height: 16px;
+}
+.eixo .swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--dim);
+  flex: none;
+  background: white;
+}
+.eixo .color1 {
+  background: var(--black);
+}
+.eixo .promotion-piece {
+  background: var(--dark);
+  border-radius: 6px;
+  padding: 2px;
+  display: flex;
+}
+.eixo button:not(.cell).link .symbol {
+  width: 17px;
+  height: 17px;
+}
+.eixo footer {
+  gap: 6px;
+}
+.eixo button.link {
+  gap: 6px;
+}
+.eixo .tipbox .symbol {
+  color: var(--accent);
+}
+.eixo .connection {
+  gap: 10px;
+}
+@media (max-width: 380px) {
+  .eixo footer button.link {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .eixo footer button.link .symbol {
+    width: 15px;
+    height: 15px;
+  }
+  .eixo .group button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .eixo button:not(.cell) .symbol {
+    width: 18px;
+    height: 18px;
+  }
+  .eixo .bar button.link svg.symbol {
+    display: block;
+  }
+  .eixo .bar button.link {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .eixo .bar button.mini {
+    width: 40px;
+  }
+  .lesson .actions button:not(.cell) {
+    padding-inline: 4px;
+  }
+}
+.eixo .camera-demo {
+  background: var(--black);
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 150px;
+  border-radius: 12px;
+}
+.eixo .camera-demo svg {
+  width: 50px;
+  height: 50px;
+  color: var(--accent);
+}
+.installed .eixo button[data-install] {
+  display: none;
+}
+.eixo .feedback:empty {
+  display: none;
+}
+.eixo .log {
+  position: relative;
+}
+.eixo .tools small {
+  text-align: right;
+}
+.eixo .tools small:empty {
+  display: none;
+}
+.eixo button.expand-code:not(.cell) {
+  align-self: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.eixo .expand-code img.code {
+  display: block;
+  width: min(260px, 74vw);
+}
+.eixo .expand-code img[hidden] {
+  visibility: hidden;
+}
+.eixo summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.eixo details > *:not(summary) {
+  width: 100%;
+  margin-top: 8px;
+}
+.eixo details[open] summary {
+  color: var(--accent);
+}
+.eixo .panel .tipbox {
+  margin: 0;
+  text-align: left;
+  padding: 12px;
+}
+.eixo.invite:has(details[open]) .expand-code,
+.eixo.invite:has(details[open]) [data-action="scan-answer"] {
+  display: none;
+}

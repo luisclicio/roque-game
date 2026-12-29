@@ -93,6 +93,7 @@ test("both training paths, all six diagrams, capture and checkmate", () => {
 test("two windows exchange an invitation, play, cancel and resign", async () => {
   const { createPeer } = createPair();
   const host = mount(base, createPeer);
+  host.action("friends");
   host.action("create");
   host.action("host");
   await tick();
@@ -114,12 +115,14 @@ test("two windows exchange an invitation, play, cancel and resign", async () => 
   host.move("e4");
   guest.move("e7", "e5");
   host.move("g1", "f3");
+  guest.action("options");
   guest.action("confirm");
   guest.action("resume");
   expect(host.app.play.match.game.position).toStrictEqual(
     guest.app.play.match.game.position,
   );
   expect(guest.root.textContent).toMatch(/Cf3/);
+  guest.action("options");
   guest.action("confirm");
   guest.action("resign");
   expect(host.root.textContent).toMatch(/Você venceu/);
@@ -136,11 +139,13 @@ test("manual invitation rejects invalid input and cancellation ignores late link
       }),
     close() {},
   }));
+  ui.action("friends");
   ui.action("join");
   ui.find("textarea").value = "not a link";
   ui.action("generate");
   expect(ui.root.textContent).toMatch(/inválido/);
   ui.action("home");
+  ui.action("friends");
   ui.action("create");
   ui.action("host");
   ui.action("home");
@@ -153,9 +158,11 @@ test("promotion waits for a choice and updates the remote board", async () => {
   const { createPeer, clients } = createPair();
   const white = mount(base, createPeer),
     black = mount(base, createPeer);
+  white.action("friends");
   white.action("create");
   white.action("host");
   await tick();
+  black.action("friends");
   black.action("join");
   black.find("textarea").value = white.find("textarea").value;
   black.action("generate");
@@ -191,7 +198,7 @@ test("an invalid link can be dismissed without exposing it in page content", () 
   expect(ui.find("h1").textContent).toBe("Confira o link");
   expect(ui.root.textContent).not.toMatch(/unreadable/);
   ui.action("home");
-  expect(ui.find("[data-action=create]")).toBeTruthy();
+  expect(ui.find("[data-action=friends]")).toBeTruthy();
 });
 
 test("training supports text controls, a single board tab stop and returning from the guide", () => {
@@ -237,6 +244,7 @@ test("internet access requires per-game consent on both invitation paths", async
     };
   };
   const host = mount(base, peer);
+  host.action("friends");
   host.action("create");
   expect(host.find("#online").checked).toBe(false);
   host.action("network");
@@ -249,6 +257,7 @@ test("internet access requires per-game consent on both invitation paths", async
   const guest = mount(link, peer);
   expect(guest.root.textContent).toMatch(/IP público/);
   guest.action("home");
+  guest.action("friends");
   guest.action("join");
   guest.find("textarea").value = link;
   guest.action("generate");
@@ -260,7 +269,8 @@ test("internet access requires per-game consent on both invitation paths", async
   expect(Invitation.parse(guest.find("textarea").value, "answer").online).toBe(
     true,
   );
-  host.action("home");
+  host.action("back");
+  host.action("friends");
   host.action("create");
   expect(host.find("#online").checked).toBe(false);
   host.action("network");
@@ -285,6 +295,7 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
       },
     };
   });
+  ui.action("friends");
   ui.action("create");
   ui.action("host");
   await tick();
@@ -310,6 +321,7 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
   ui.action("local-ip");
   expect(ui.find("#local-ip").value).toBe("");
   ui.action("home");
+  ui.action("friends");
   ui.action("create");
   ui.action("network");
   ui.action("host");
@@ -320,6 +332,7 @@ test("LAN retries create a fresh peer with an explicitly supplied private IP", a
 test("a short interruption pauses input and resumes the same game", async () => {
   const { createPeer, clients } = createPair();
   const host = mount(base, createPeer);
+  host.action("friends");
   host.action("create");
   host.action("host");
   await tick();
@@ -345,6 +358,7 @@ test("a short interruption pauses input and resumes the same game", async () => 
 test("a denied camera preserves manual entry and never connects", async () => {
   const { createPeer, clients } = createPair();
   const ui = mount(base, createPeer);
+  ui.action("friends");
   ui.action("join");
   ui.find("textarea").value = "pending";
   ui.action("scan-invite");
@@ -359,6 +373,7 @@ test("a denied camera preserves manual entry and never connects", async () => {
 
 test("QR approval preserves privacy and closing a pending scan stops late media", async () => {
   const ui = mount();
+  ui.action("friends");
   ui.action("join");
   let resolve;
   let stopped = false;
@@ -384,6 +399,7 @@ test("QR approval preserves privacy and closing a pending scan stops late media"
 test("guidance is shared and rematches reuse the channel with colors reversed", async () => {
   const { createPeer, clients } = createPair();
   const host = mount(base, createPeer);
+  host.action("friends");
   host.action("create");
   host.find("#guided").click();
   host.action("host");
@@ -404,6 +420,7 @@ test("guidance is shared and rematches reuse the channel with colors reversed", 
   expect(host.app.play.match.game.history.length).toBe(0);
   host.move("e4");
   expect(guest.find(".tip,.marked,[role=switch]")).toBeNull();
+  guest.action("options");
   guest.action("confirm");
   guest.action("resign");
   host.action("rematch");
@@ -432,12 +449,13 @@ test("solo play has its own fixed guidance and cancels pending replies on exit",
   const ui = mount();
   ui.action("solo");
   ui.find("#guided").click();
-  ui.action("white");
+  ui.action("start");
   expect(ui.root.textContent).toContain("Computador");
   ui.move("e2");
   expect(ui.find(".tip,.marked,.target")).toBeNull();
   ui.move("e4");
   const match = ui.app.play.match;
+  ui.action("options");
   ui.action("confirm");
   ui.action("resign");
   ui.action("rematch");
@@ -447,4 +465,61 @@ test("solo play has its own fixed guidance and cancels pending replies on exit",
   await Bun.sleep(500);
   expect(match.game.history).toHaveLength(0);
   expect(ui.find("[data-action=solo]")).toBeTruthy();
+});
+
+test("solo settings, confirmation, undo, saved play and review share the same legal moves", () => {
+  const ui = mount();
+  ui.action("settings");
+  ui.find("#confirm").click();
+  ui.find("#coords").click();
+  ui.action("back");
+  expect(ui.root.classList.contains("plain")).toBe(true);
+  ui.action("solo");
+  ui.action("level3");
+  ui.action("start");
+  expect(ui.app.play.match.level).toBe(3);
+  ui.move("e2", "e4");
+  expect(ui.app.play.match.game.history).toHaveLength(0);
+  ui.action("commit");
+  ui.action("undo");
+  expect(ui.app.play.match.game.history).toHaveLength(0);
+  ui.move("d2", "d4");
+  ui.action("commit");
+  ui.action("options");
+  ui.action("save");
+  ui.action("continue");
+  expect(ui.app.play.match.game.history[0].san).toBe("d4");
+  ui.action("moves");
+  ui.action("ply1");
+  ui.action("prev");
+  expect(ui.find("[data-square=d2] svg")).toBeTruthy();
+  ui.action("next");
+  expect(ui.find("[data-square=d4] svg")).toBeTruthy();
+  ui.app.back();
+  ui.action("options");
+  ui.action("confirm");
+  ui.action("resign");
+  ui.action("home");
+  expect(ui.find("[data-action=continue]")).toBeNull();
+  ui.action("history");
+  ui.action("past0");
+  expect(ui.find("[data-square=d4] svg")).toBeTruthy();
+  ui.app.back();
+  ui.action("example");
+  expect(ui.root.textContent).toContain("14 de 14");
+});
+
+test("saved games restore from local storage without network choices or invitation data", () => {
+  const ui = mount();
+  ui.action("solo");
+  ui.action("start");
+  ui.move("e2", "e4");
+  ui.app.home();
+  const root = ui.env.document.createElement("main");
+  const restored = new ChessApp(root, ui.env);
+  restored.start();
+  root.querySelector("[data-action=continue]").click();
+  expect(restored.play.match.game.history[0].san).toBe("e4");
+  restored.reset();
+  expect(ui.env.localStorage.getItem("roque.v1")).not.toContain("roque-v1=");
 });

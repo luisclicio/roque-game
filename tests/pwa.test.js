@@ -1,3 +1,4 @@
+import { deviceFor } from "../src/ui/install-guide.js";
 import { test, expect } from "bun:test";
 import { Window } from "happy-dom";
 
@@ -11,7 +12,8 @@ test("offline cache covers all game assets, including lazy QR modules", async ()
   ].filter(
     (path) =>
       !["sw.js", "vendor/qr/LICENSE-MIT"].includes(path) &&
-      !path.endsWith("-og.png"),
+      !path.endsWith("-og.png") &&
+      !path.startsWith("screenshots/"),
   );
   expect(files.sort()).toEqual(assets.sort());
 });
@@ -22,6 +24,7 @@ test("installation and social images have the declared dimensions", async () => 
   expect(manifest.display).toBe("standalone");
   for (const icon of [
     ...manifest.icons,
+    ...manifest.screenshots,
     { src: "icons/apple.png", sizes: "180x180" },
     { src: "home-og.png", sizes: "1200x630" },
     { src: "about-og.png", sizes: "1200x630" },
@@ -58,4 +61,13 @@ test("both pages publish distinct canonical sharing metadata", async () => {
   } finally {
     await env.close();
   }
+});
+
+test("installation help detects Android, iOS and iPad desktop mode", () => {
+  expect(deviceFor({ userAgent: "Linux; Android 15" })).toBe("android");
+  expect(deviceFor({ userAgent: "iPhone" })).toBe("ios");
+  expect(deviceFor({ platform: "MacIntel", maxTouchPoints: 5 })).toBe("ios");
+  expect(deviceFor({ platform: "MacIntel", maxTouchPoints: 0 })).toBe(
+    "desktop",
+  );
 });

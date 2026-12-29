@@ -16,14 +16,25 @@ browser open "http://127.0.0.1:$port/?pwa"
 browser wait --fn '!!navigator.serviceWorker.controller'
 browser set viewport 390 844
 browser wait '[data-install]'
-browser eval 'const promptEvent = new Event("beforeinstallprompt",{cancelable:true});promptEvent.prompt=()=>window.promptCalled=true;window.dispatchEvent(promptEvent)'
+browser eval 'const promptEvent = new Event("beforeinstallprompt",{cancelable:true});promptEvent.prompt=()=>window.promptCalled=true;promptEvent.userChoice=Promise.resolve({outcome:"dismissed"});window.dispatchEvent(promptEvent)'
 browser click '[data-install]'
-browser wait --fn 'window.promptCalled===true'
+browser wait '.install-help [data-confirm-install]'
+browser wait --fn '!window.promptCalled && !document.querySelector(".install-help select")'
+browser click '[data-confirm-install]'
+browser wait --fn 'window.promptCalled===true && !document.querySelector(".install-help") && !document.querySelector("[data-install]").disabled'
 browser click '[data-install]'
 browser wait '.install-help'
+browser wait --fn 'document.querySelector("[data-confirm-install]").hidden && !document.querySelector(".install-help select")'
 browser eval 'history.back()'
 browser wait --fn '!document.querySelector("dialog[open]") && !history.state?.roque'
+browser eval 'const failedPrompt=new Event("beforeinstallprompt",{cancelable:true});failedPrompt.prompt=async()=>{throw Error("Unavailable")};window.dispatchEvent(failedPrompt)'
+browser click '[data-install]'
+browser wait '.install-help[open]'
+browser click '[data-confirm-install]'
+browser wait --fn 'document.querySelector("[data-confirm-install]").hidden'
 browser eval 'window.dispatchEvent(new Event("appinstalled"))'
+browser wait --fn '!document.querySelector("dialog[open]") && !history.state?.roque'
+browser wait --text 'Roque instalado.'
 browser wait --fn 'document.querySelector("[data-install]").offsetWidth===0'
 kill "$server"
 wait "$server" || true
@@ -31,15 +42,17 @@ server=""
 browser reload
 browser wait "[data-action=solo]"
 browser click "[data-action=solo]"
-browser click "[data-action=black]"
+browser click "[data-action=color1]"
+browser click "[data-action=start]"
 browser wait "button[data-square=e7]"
 browser click "[data-square=e7]"
 browser click "[data-square=e5]"
-browser wait --fn 'document.querySelectorAll(".moves div").length === 2'
+browser wait --fn 'document.querySelectorAll(".log span").length === 2'
 browser eval 'history.back()'
 browser wait '[data-action=resume]'
 browser eval 'history.back()'
 browser wait 'button[data-square=e7]'
+browser click "[data-action=options]"
 browser click "[data-action=confirm]"
 browser click "[data-action=resign]"
 browser click "[data-action=rematch]"
@@ -47,7 +60,7 @@ browser wait "button[data-square=e2]"
 browser reload
 browser wait '[data-action=learn]'
 browser eval 'window.originalMain=document.querySelector("main");window.startLength=history.length;true'
-browser click '.utilities a'
+browser click '.utilities [data-action=about]'
 browser wait --fn 'location.hash==="#sobre" && history.state?.roque && window.originalMain===document.querySelector("main")'
 browser eval 'history.back()'
 browser wait '[data-action=learn]'
