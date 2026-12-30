@@ -1,8 +1,15 @@
 import { replay } from "../records.js";
 import { title, btn, moves } from "./components.js";
 export class Review {
-  constructor(view, game, side, index = game.history.length, network = false) {
-    Object.assign(this, { view, game, side, index, network });
+  constructor(
+    view,
+    game,
+    side,
+    index = game.history.length,
+    network = false,
+    outcome = game.result,
+  ) {
+    Object.assign(this, { view, game, side, index, network, outcome });
     this.render();
   }
   action(name) {
@@ -18,15 +25,36 @@ export class Review {
     this.index = Math.max(0, Math.min(this.index, count));
     const g = replay(this.game.history.slice(0, this.index)),
       last = g.history.at(-1);
+    const reason = this.outcome?.reason;
+    const summary =
+      reason === "resign"
+        ? this.outcome.winner === this.side
+          ? "Oponente desistiu"
+          : "Você desistiu"
+        : {
+            mate: "Xeque-mate",
+            mutual: "Desistência simultânea",
+            repetition: "Empate por repetição",
+            material: "Material insuficiente",
+            fifty: "Regra dos 50 lances",
+            stalemate: "Afogamento",
+          }[reason];
     this.view.screen(
       "review",
-      title("Revisar partida", "Lance " + this.index + " de " + count) +
+      title(
+        "Revisar partida",
+        (summary ? summary + " · " : "") +
+          "Lance " +
+          this.index +
+          " de " +
+          count,
+      ) +
         '<div class="bar">' +
         btn("prev", "Anterior", "", !this.index) +
         btn("next", "Próximo", "", this.index === count) +
         "</div>" +
         moves(this.game, this.index) +
-        btn("back", "Voltar", "cta"),
+        btn("back", "Concluir revisão", "cta"),
       {
         pos: g.position.board,
         flip: this.side === "b",

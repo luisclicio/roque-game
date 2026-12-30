@@ -14,6 +14,29 @@ export class View {
   constructor(root, records) {
     this.records = records;
     this.root = root;
+    this.live = root.ownerDocument.createElement("div");
+    this.live.className = "sr-only";
+    this.live.setAttribute("role", "status");
+    this.live.setAttribute("aria-atomic", "true");
+    root.after(this.live);
+  }
+  connectionStatus() {
+    if (this.name !== "home" || !this.root.classList.contains("home")) return;
+    const label = this.root.querySelector(".tools small");
+    label.innerHTML =
+      this.records.env.navigator.onLine === false
+        ? icon("offline") + "Offline"
+        : "";
+  }
+  storageNotice() {
+    const notice = this.root.querySelector(".storage-warning");
+    if (notice) notice.remove();
+    if (!this.records?.failed) return;
+    const container = this.root.querySelector(".panel,.copy");
+    container?.insertAdjacentHTML(
+      "beforeend",
+      `<div role="alert" class="storage-warning">${icon("error")} Não foi possível salvar. Mantenha esta aba aberta para não perder o progresso.${btn("retry-save", "Tentar salvar")}</div>`,
+    );
   }
   render(
     panel,
@@ -31,6 +54,9 @@ export class View {
     this.root.className = playing ? "" : "setup";
     this.root.innerHTML = `<aside>${header}${panel}</aside>${this.board.render(board)}`;
     if (!this.records) return;
+    this.root.classList.toggle("plain", !this.records.prefs.coords);
+    this.root.classList.toggle("contrast", this.records.prefs.contrast);
+    this.storageNotice();
     const controls = {
       undo: "undo",
       guide: "pieces",
@@ -64,8 +90,9 @@ export class View {
     name,
     panel,
     board = { pos: initial },
-    { game, side, network, status = "", review = false } = {},
+    { game, side, network, status = "", review = false, busy = false } = {},
   ) {
+    if (this.name !== name) this.root.ownerDocument.defaultView.scrollTo(0, 0);
     this.name = name;
     const { root } = this,
       prefs = this.records.prefs;
@@ -95,6 +122,9 @@ export class View {
       '</div><div class="panel">' +
       panel +
       '<div class="feedback" role="status"></div></div></div>';
+    if (busy) root.querySelector("[data-action=settings]").disabled = true;
+    this.storageNotice();
+    this.connectionStatus();
     const log = root.querySelector(".log");
     if (log)
       log.scrollTop = review
@@ -106,7 +136,15 @@ export class View {
     title,
     description,
     actions = [],
-    { board, summary = "", field, output, connectionOption, address } = {},
+    {
+      board,
+      summary = "",
+      field,
+      output,
+      connectionOption,
+      address,
+      busy = false,
+    } = {},
   ) {
     const option = connectionOption
       ? `<label class="connection">${icon("network")}Jogar pela internet<input id="online" type="checkbox" role="switch" data-action="network" aria-describedby="connection-info" autocomplete="off"></label>`
@@ -145,7 +183,7 @@ export class View {
       board,
       board
         ? this.context
-        : { status: this.online ? "Internet" : "Rede local" },
+        : { status: this.online ? "Internet" : "Rede local", busy },
     );
     if (output) this.root.querySelector("textarea").value = output;
   }

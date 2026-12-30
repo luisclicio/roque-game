@@ -1,3 +1,4 @@
+import { square } from "../chess/position.js";
 import { piece } from "./art.js";
 import { names } from "./board.js";
 import {
@@ -10,6 +11,7 @@ import {
   clock,
 } from "./components.js";
 const reasons = {
+  mutual: "Os dois jogadores desistiram ao mesmo tempo.",
   mate: "Xeque-mate. O rei está sob ataque e não tem defesa.",
   stalemate:
     "Afogamento. O rei não está em xeque, mas não há jogadas possíveis.",
@@ -37,6 +39,7 @@ export class MatchView {
       score,
       duration,
       round,
+      cursor,
     },
   ) {
     const { game, side, myTurn } = match;
@@ -54,6 +57,7 @@ export class MatchView {
         ? [suggested]
         : [];
     const board = {
+      cursor,
       marks,
       pos: position.board,
       flip: side === "b",
@@ -118,15 +122,29 @@ export class MatchView {
         if (invited) actions.push(["Recusar", "decline"]);
       }
       actions.push(["Revisar partida", "replay"], ["Voltar ao início", "home"]);
-      return this.view.page(title, body + " " + status, actions, {
-        board,
-        summary: `<div class="summary"><b>Você ${score.join(" × ")} ${match.computer ? "Computador" : "Oponente"}</b><small>${icon("clock")}${clock(duration)} · ${game.history.length} lances</small></div>`,
-      });
+      this.view.live.textContent = title + ". " + body + " " + status;
+      const request = connected && !recovering && match.rematch === "received";
+      return this.view.page(
+        request ? "Pedido de revanche" : title,
+        request ? title + ". " + status : body + " " + status,
+        actions,
+        {
+          board,
+          summary: `<div class="summary"><b>Você ${score.join(" × ")} ${match.computer ? "Computador" : "Oponente"}</b><small>${icon("clock")}${clock(duration)} · ${game.history.length} lances</small></div>`,
+        },
+      );
     }
     if (recovering)
       return this.view.page(
         "Reconectando…",
         "A partida está pausada. Confira sua rede e mantenha esta aba aberta. O jogo volta sozinho se a conexão se recuperar em até 30 segundos.",
+        [],
+        { board },
+      );
+    if (match.resigning)
+      return this.view.page(
+        "Confirmando desistência…",
+        "Aguardando o outro aparelho.",
         [],
         { board },
       );
@@ -184,10 +202,14 @@ export class MatchView {
         context,
       );
     const n = game.history.length;
+    const lastMove = last
+      ? `<span class="last-move">${square(last.from)} → ${square(last.to)} · ${translated(last.san)}</span>`
+      : "";
     const panel =
       '<div class="desktop"><h1>Partida</h1><p>' +
       status +
       "</p></div>" +
+      lastMove +
       (guided
         ? btn(
             "tips",
@@ -200,7 +222,9 @@ export class MatchView {
         "moves",
         icon("history") +
           "Jogadas" +
-          (last ? " · " + Math.ceil(n / 2) + ". " + translated(last.san) : ""),
+          (last
+            ? `<span class="desktop">· ${Math.ceil(n / 2)}. ${translated(last.san)}</span>`
+            : ""),
         "link",
       ) +
       (match.computer
@@ -216,6 +240,23 @@ export class MatchView {
       log(game) +
       "</div>";
     this.view.screen("play", panel, { ...board, interactive: myTurn }, context);
+    const notice = [
+      last
+        ? "Último lance de " + square(last.from) + " para " + square(last.to)
+        : "",
+      check ? "Xeque" : "",
+      myTurn
+        ? "Sua vez"
+        : match.computer
+          ? "Computador pensando"
+          : "Vez do oponente",
+      selected != null ? "Selecionada " + square(selected) : "",
+      guided && myTurn && !hiddenTips ? this.hint(match, selected) : "",
+    ]
+      .filter(Boolean)
+      .join(". ");
+    if (this.view.live.textContent !== notice)
+      this.view.live.textContent = notice;
     this.view.feedback(message);
   }
   hint(match, selected) {

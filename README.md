@@ -32,6 +32,8 @@ Choose **Aprender a jogar**. Try moving any white pawn, then learn how a pawn ca
 |---|---|---|
 | ![Home with play and practice options](docs/screenshots/home.png) | ![The eight squares a knight can reach](docs/screenshots/pieces.png) | ![A pawn can advance or capture diagonally](docs/screenshots/capture.png) |
 
+Roque remembers completed exercises and the current step of the guided opening on this device.
+
 ## Play the computer
 
 Choose [**Contra o computador**](docs/screenshots/solo.png), pick a color and difficulty, set guidance and select **Começar partida**. The computer responds to your moves until the game ends, even offline. **Jogar novamente** swaps colors.
@@ -40,7 +42,7 @@ Use **Opções da partida → Salvar e sair** to resume later. Open **Minhas par
 
 ## Play together
 
-Start with **Jogar com alguém**.
+Start with **Jogar com alguém**. Both players need the current version. Generate a fresh invitation after updating. If both players resign before either receives the other’s message, the round is drawn. An earlier move that ended the game takes precedence.
 
 Local play is the default. For different networks, switch on **Jogar pela internet** before creating a game. The guest must choose **Aceitar e ativar internet**. Each browser contacts [Cloudflare STUN](https://developers.cloudflare.com/realtime/turn/) only when its player creates or accepts an online game. Cloudflare sees your public IP and your opponent may see it too. Some networks block direct connections. Roque has no TURN relay. Returning home switches internet play off.
 

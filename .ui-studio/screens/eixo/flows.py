@@ -138,8 +138,9 @@ match('free-after','Sem guia','1. e4  e5',('Desfazer','free','undo'),options,pos
 match('black','Vez das brancas','O computador começa. Suas peças ficam embaixo.',('Brancas jogam e4','black-turn','cpu'),options,pos=initial,flip=True)
 match('black-turn','Sua vez','Você joga de pretas. Escolha uma peça.',('Responder com e5','black-after','play'),options,pos=e4,hot=[52,36],flip=True,targets={12:'black-after'})
 match('black-after','Vez das brancas','1. e4  e5',('Desfazer','black-turn','undo'),options,pos=e5,hot=[12,28],flip=True)
-match('options','Partida','Casual · Rodada 1',('Continuar jogando','after','play'),settings,('Salvar e sair','saved','save'),('Desistir','resign','flag'),pos=e5)
+match('options','Partida','Casual · Rodada 1',('Continuar jogando','after','play'),settings,('Salvar e sair','saved','save'),('Falha ao salvar','save-failed','error'),('Desistir','resign','flag'),pos=e5)
 match('resumed','Partida retomada','Casual · 1. e4  e5 · Sua vez',('Continuar jogando','after','play'),options,pos=e5)
+match('save-failed','Não foi possível salvar','A partida continua nesta aba. Libere espaço e tente novamente.',('Tentar salvar','saved','save'),('Continuar jogando','after','play'),pos=e5,error=True)
 match('resign','Desistir da partida?','O computador vence se você confirmar.',('Continuar jogando','after','play'),('Confirmar desistência','result','flag'),pos=e5)
 match('confirm','Confirmar lance?','Peão de e2 para e4. A jogada só vale após sua confirmação.',('Confirmar','thinking','check'),('Cancelar','selected','close'),pos=initial,focus=52,hot=[36],targets={36:'thinking'})
 capture=placement('Ke1 Pe4 pd5 ke8')
@@ -167,7 +168,7 @@ win=move(e5,(59,31),(1,18),(61,34),(6,21),(31,13))
 loss=move(initial,(53,45),(12,28),(54,38),(3,39))
 for key,label,reason,pos,warning in [('win','Você venceu','Xeque-mate · 7 lances',win,4),('loss','Você perdeu','Xeque-mate · 4 lances',loss,60),('result','Você desistiu','Desistência · 2 lances',e5,None),('opponent-resigned','Você venceu','Oponente desistiu · 6 lances',opening,None)]:
     pair=key=='opponent-resigned'
-    match(key,label,reason+' · Placar '+('1 × 0' if key in ('win','opponent-resigned') else '0 × 1'),('Pedir revanche' if pair else 'Revanche','rematch-sent' if pair else 'solo-again','again'),('Revisar partida',{'win':'review','loss':'review-loss','result':'moves-two'}.get(key,'example'),'review'),exit_game,pos=pos,warning=warning,pair=pair)
+    match(key,label,reason+' · Placar '+('1 × 0' if key in ('win','opponent-resigned') else '0 × 1'),('Pedir revanche' if pair else 'Revanche','rematch-sent' if pair else 'solo-again','again'),('Revisar partida',{'win':'review','loss':'review-loss','result':'review-resign','opponent-resigned':'review-opponent'}.get(key,'example'),'review'),exit_game,pos=pos,warning=warning,pair=pair)
 match('solo-again','Revanche','Rodada 2 · Cores invertidas. Você joga de pretas.',('Começar','black','play'),home,flip=True,pos=initial)
 page('draw-types','Motivos de empate','Exemplos de encerramento automático.',('Repetição','draw','again'),('Afogamento','stalemate','pieces'),('Material insuficiente','material','pieces'),('Regra dos 50 lances','fifty','history'))
 for key,reason,pos in [('draw','A posição se repetiu três vezes.',initial),('stalemate','Afogamento. O rei preto não tem lance e não está em xeque.',placement('ka8 Kc6 Qb6')),('material','Material insuficiente para dar mate.',placement('Ke1 ke8')),('fifty','Cinquenta lances de cada lado sem captura nem avanço de peão.',placement('Ke1 Ra1 ke8'))]:
@@ -180,6 +181,10 @@ lines={
 'example':('Abertura italiana','e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4 c3d4 c5b4 b1c3 f6e4','history'),
 'review':('Vitória','e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7','win'),
 'review-loss':('Derrota','f2f3 e7e5 g2g4 d8h4','loss'),
+'pair-review-resign':('Você desistiu','e2e4 e7e5','pair-result'),
+'mutual-review':('Desistência simultânea','e2e4 e7e5','mutual'),
+'review-resign':('Você desistiu','e2e4 e7e5','result'),
+'review-opponent':('Oponente desistiu','e2e4 e7e5 g1f3 b8c6 f1c4 f8c5','opponent-resigned'),
 'review-draw':('Empate','g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8','draw')}
 def sq(s):return (8-int(s[1]))*8+ord(s[0])-97
 for key,(title,moves,end) in lines.items():
@@ -194,7 +199,7 @@ for key,(title,moves,end) in lines.items():
         if i:actions.append(('Anterior',frame(i-1),'back'))
         if i<n:actions.append(('Próximo',frame(i+1),'next'))
         actions.append(('Concluir revisão',end,'check'))
-        match(frame(i),'Revisar partida',f'{title} · Lance {i} de {n}'+(' · '+m[:2]+' → '+m[2:] if i else ''),*actions,pos=pos,hot=hot)
+        match(frame(i),'Revisar partida',f'{title} · Lance {i} de {n}'+(' · '+m[:2]+' → '+m[2:] if i else ''),*actions,pos=pos,hot=hot,pair=key in ('pair-review-resign','mutual-review','review-opponent'))
 
 group='Partida em rede'
 for suffix in ('','-free'):
@@ -204,10 +209,12 @@ for suffix in ('','-free'):
 match('remote-turn','Vez das pretas','1. e4 · Aguardando a resposta.',('Resposta · e5','pair-after','next'),('Conexão interrompida','recover','network'),('Oponente desistiu','opponent-resigned','flag'),pos=e4,pair=True,hot=[36,52])
 match('pair-after','Sua vez','1. e4  e5 · Partida em rede',('Opções da partida','pair-options','more'),('Conexão interrompida','recover','network'),('Vitória','pair-win','check'),('Derrota','pair-loss','flag'),('Empate','pair-draw','again'),pos=e5,pair=True)
 match('pair-options','Partida em rede','Rodada 1 · Conectado',('Continuar jogando','pair-after','play'),settings,('Desistir','pair-resign','flag'),pos=e5,pair=True)
-match('pair-resign','Desistir da partida?','A outra pessoa vence se você confirmar.',('Continuar jogando','pair-after','play'),('Confirmar desistência','pair-result','flag'),pos=e5,pair=True)
+match('pair-resign','Desistir da partida?','A outra pessoa vence se você confirmar.',('Continuar jogando','pair-after','play'),('Confirmar desistência','resigning','flag'),pos=e5,pair=True)
 for key,title,pos in [('pair-win','Você venceu',win),('pair-loss','Você perdeu',loss),('pair-result','Você desistiu',e5),('pair-draw','Empate',initial)]:
-    match(key,title,'Na revanche, vocês trocam de cor e mantêm o modo guiado.',('Pedir revanche','rematch-sent','again'),('Revisar partida',{'pair-win':'review','pair-loss':'review-loss','pair-result':'line-2','pair-draw':'review-draw'}[key],'review'),('Receber pedido','rematch-received','players'),('Conexão encerrada','ended','network'),exit_game,pos=pos,pair=True)
+    match(key,title,'Na revanche, vocês trocam de cor e mantêm o modo guiado.',('Pedir revanche','rematch-sent','again'),('Revisar partida',{'pair-win':'review','pair-loss':'review-loss','pair-result':'pair-review-resign','pair-draw':'review-draw'}[key],'review'),('Receber pedido','rematch-received','players'),('Conexão encerrada','ended','network'),exit_game,pos=pos,pair=True)
 def net(key,title,body,*actions,**kw):match(key,title,body,*actions,pair=True,pos=e5,**kw)
+net('resigning','Confirmando desistência…','Aguardando o outro aparelho.',('Confirmada','pair-result','check'),('Desistência simultânea','mutual','flag'),('Conexão interrompida','recover','network'))
+net('mutual','Empate','Os dois jogadores desistiram ao mesmo tempo.',('Pedir revanche','rematch-sent','again'),('Revisar partida','mutual-review','review'),exit_game)
 net('recover','Reconectando…','Partida pausada por até 30 segundos. Mantenha o jogo aberto.',('Conexão restabelecida','recovered','check'),('Tempo esgotado','lost','clock'))
 net('recovered','Conexão restabelecida','A posição e o turno foram preservados.',('Retomar partida','pair-after','play'))
 net('lost','Conexão perdida','Não foi possível retomar a partida. Criem um novo convite.',retry,exit_game,error=True)

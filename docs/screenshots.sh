@@ -53,18 +53,18 @@ action host
 browser wait textarea
 opponent '{"type":"open"}'
 move e2 e4
-opponent '{"type":"move","ply":2,"from":12,"to":28}'
+opponent '{"type":"move","round":1,"ply":2,"from":12,"to":28}'
 move g1 f3
-opponent '{"type":"move","ply":4,"from":1,"to":18}'
+opponent '{"type":"move","round":1,"ply":4,"from":1,"to":18}'
 move f1 c4
-opponent '{"type":"move","ply":6,"from":5,"to":26}'
+opponent '{"type":"move","round":1,"ply":6,"from":5,"to":26}'
 move d2 d3
-opponent '{"type":"move","ply":8,"from":6,"to":21}'
+opponent '{"type":"move","round":1,"ply":8,"from":6,"to":21}'
 shot match
 browser set viewport 1280 800
 shot desktop
 browser set viewport 390 900
-opponent '{"type":"resign"}'
+opponent '{"type":"resign","round":1,"ply":8}'
 shot victory
 # The install prompt uses the same invitation-free screenshots as the README.
 mkdir -p src/screenshots

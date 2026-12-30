@@ -1,5 +1,7 @@
 import { piece } from "./art.js";
 const paths = {
+  offline:
+    "M3 3l18 18M5 6a15 15 0 0 0-3 2m7-3a15 15 0 0 1 13 3M5 12a11 11 0 0 1 5-2m5 0 4 2M8 16q4-3 8 0m-4 4h.01",
   players:
     "M2 20v-2a6 6 0 0 1 12 0v2 M8 4a3.5 3.5 0 1 0 .01 0M16 5a3 3 0 0 1 0 6m1 3q5 0 5 6",
   cpu: "M4 4h16v13H4zM8 21h8m-4-4v4M9 10v1m6-1v1",
@@ -47,6 +49,14 @@ const icon = (k) =>
 const actions = {
   home: "home",
   back: "back",
+  "host-ip": "qr",
+  "local-ip": "network",
+  "retry-online": "again",
+  "retry-save": "save",
+  "retry-local": "again",
+  show: "back",
+  join: "join",
+  learn: "learn",
   host: "qr",
   qr: "qr",
   "scan-invite": "qr",
@@ -91,7 +101,7 @@ function actionIcon(a) {
   return actions[a] ? icon(actions[a]) : "";
 }
 const btn = (a, text, cls = "", disabled = false) =>
-  `<button type="button" data-action="${a}" class="${cls}" ${/^(level|color)\d$/.test(a) ? 'aria-pressed="' + (cls === "chosen") + '"' : ""} ${disabled ? "disabled" : ""}>${cls.includes("choice") ? "" : actionIcon(a)}${text}${a === "next" ? icon("next") : ""}</button>`;
+  `<button type="button" data-action="${a}" class="${cls}" ${/^(level|color)\d$/.test(a) ? 'aria-pressed="' + (cls === "chosen") + '"' : ""} ${disabled ? "disabled" : ""}>${cls.includes("choice") ? "" : a === "back" && cls === "cta" ? icon("check") : actionIcon(a)}${text}${a === "next" ? icon("next") : ""}</button>`;
 const mini = (a, k, label) =>
   `<button class="mini" aria-label="${label}" title="${label}" data-action="${a}">${icon(k)}</button>`;
 const row = (a, k, t, d, primary = false) =>

@@ -21,7 +21,7 @@ test("an answer belongs to a specific offer and never enters the query", () => {
     guided: true,
     description,
   });
-  for (const bad of ["", "bad", base + "#roque-v1=bad", link.slice(0, -10)])
+  for (const bad of ["", "bad", base + "#roque-v2=bad", link.slice(0, -10)])
     expect(() => Invitation.parse(bad, "answer", id)).toThrow();
   expect(() => Invitation.parse(link, "offer")).toThrow();
   expect(() => Invitation.parse(link, "answer", "2".repeat(32))).toThrow();
@@ -41,14 +41,14 @@ test("only the current protocol is accepted for invitations and data channels", 
   };
   const id = "a".repeat(32);
   const link = Invitation.encode(base, id, { type: "offer", sdp });
-  expect(link.startsWith(base + "#roque-v1=")).toBeTruthy();
+  expect(link.startsWith(base + "#roque-v2=")).toBeTruthy();
   expect(() =>
-    Invitation.parse(link.replace("#roque-v1=", "#other-v1="), "offer"),
+    Invitation.parse(link.replace("#roque-v2=", "#other-v1="), "offer"),
   ).toThrow(/Invalid link/);
   const offer = Invitation.parse(link, "offer");
   const guest = new Peer(base, {});
   const answer = await guest.join(offer);
-  expect(answer.startsWith(base + "#roque-v1=")).toBeTruthy();
+  expect(answer.startsWith(base + "#roque-v2=")).toBeTruthy();
   let rejected = false;
   rtc.ondatachannel({
     channel: {
@@ -59,7 +59,7 @@ test("only the current protocol is accepted for invitations and data channels", 
     },
   });
   expect(rejected).toBeTruthy();
-  const channel = { label: "roque-v1" };
+  const channel = { label: "roque-v2" };
   rtc.ondatachannel({ channel });
   expect(typeof channel.onopen).toBe("function");
   guest.close();
@@ -68,7 +68,7 @@ test("only the current protocol is accepted for invitations and data channels", 
 test("rejects illegal moves, duplicate messages and wrong turns", () => {
   const match = new Match("b", { send() {} });
   expect(match.play({ from: 52, to: 36 })).toBe(false);
-  const packet = { type: "move", ply: 1, from: 52, to: 36 };
+  const packet = { type: "move", round: 1, ply: 1, from: 52, to: 36 };
   expect(() => match.receive({ ...packet, to: 12 })).toThrow();
   expect(() => match.receive({ ...packet, ply: 2 })).toThrow();
   match.receive(packet);
@@ -161,14 +161,14 @@ test("invalid packets do not advance the game, and results cannot be overwritten
   for (const packet of [
     null,
     { type: "anything" },
-    { type: "move", ply: 1, from: "52", to: 36 },
-    { type: "move", ply: 1, from: 52, to: 36, promotion: "q" },
+    { type: "move", round: 1, ply: 1, from: "52", to: 36 },
+    { type: "move", round: 1, ply: 1, from: 52, to: 36, promotion: "q" },
   ]) {
     expect(() => match.receive(packet)).toThrow(/Invalid remote move/);
     expect(match.game.position).toBe(initial);
   }
-  match.receive({ type: "resign" });
-  match.receive({ type: "move", ply: 1, from: 52, to: 36 });
+  match.receive({ type: "resign", round: 1, ply: 0 });
+  match.receive({ type: "move", round: 1, ply: 1, from: 52, to: 36 });
   match.resign();
   expect(match.game.result).toStrictEqual({ reason: "resign", winner: "b" });
   expect(match.game.history.length).toBe(0);
@@ -277,6 +277,7 @@ test("simultaneous rematch requests start one new round only after a result", ()
   for (let round = 1; round <= 3; round++) {
     players[0].resign();
     queue.shift()();
+    queue.shift()();
     players[0].offerRematch();
     players[1].offerRematch();
     for (const deliver of queue.splice(0)) deliver();
@@ -316,4 +317,80 @@ test("drawn games can be replayed without accepting stale decisions", () => {
   expect(a.side).toBe("b");
   expect(b.myTurn).toBe(true);
   expect(a.game.history).toHaveLength(0);
+});
+
+// Preserve ordering within each direction while varying which peer receives first.
+function delayedPair() {
+  const inbox = [[], []];
+  const players = ["w", "b"].map(
+    (side, i) =>
+      new Match(side, { send: (packet) => inbox[1 - i].push(packet) }),
+  );
+  function deliver(i) {
+    const packet = inbox[i].shift();
+    expect(packet).toBeDefined();
+    players[i].receive(packet);
+  }
+  return { players, deliver, inbox };
+}
+for (const first of [0, 1]) {
+  test(
+    "simultaneous resignations agree and allow a rematch, delivery " + first,
+    () => {
+      const { players, deliver } = delayedPair();
+      players.forEach((m) => m.resign());
+      expect(players.every((m) => m.game.result === null && !m.myTurn)).toBe(
+        true,
+      );
+      deliver(first);
+      deliver(1 - first);
+      for (const m of players) {
+        expect(m.game.result).toEqual({ reason: "mutual" });
+        m.offerRematch();
+      }
+      deliver(1 - first);
+      deliver(first);
+      for (const m of players) {
+        m.receive({ type: "resign", round: 1, ply: 0 });
+        expect(m.round).toBe(2);
+        expect(m.game.result).toBeNull();
+      }
+    },
+  );
+  test(
+    "a mating move precedes an in-flight resignation, delivery " + first,
+    () => {
+      const { players, deliver } = delayedPair();
+      for (const [i, from, to] of [
+        [0, 53, 45],
+        [1, 12, 28],
+        [0, 54, 38],
+      ]) {
+        expect(players[i].play({ from, to })).toBe(true);
+        deliver(1 - i);
+      }
+      players[0].resign();
+      players[1].play({ from: 3, to: 39 });
+      deliver(first);
+      deliver(1 - first);
+      for (const m of players)
+        expect(m.game.result).toEqual({ reason: "mate", winner: "b" });
+      expect(players[0].game.history).toEqual(players[1].game.history);
+    },
+  );
+}
+test("a resignation waits for a concurrent move and its acknowledgement", () => {
+  const {
+    players: [a, b],
+    deliver,
+  } = delayedPair();
+  a.play({ from: 52, to: 36 });
+  b.resign();
+  deliver(0);
+  deliver(1);
+  expect(b.game.result).toBeNull();
+  deliver(1);
+  expect(a.game.result).toEqual({ reason: "resign", winner: "w" });
+  expect(b.game.result).toEqual(a.game.result);
+  expect(b.game.history).toEqual(a.game.history);
 });

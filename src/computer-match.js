@@ -18,12 +18,7 @@ export class ComputerMatch {
   }
   reply() {
     if (this.game.result || this.myTurn) return false;
-    const { moves } = this.game;
-    return this.game.play(
-      Math.random() < [0.75, 0.3, 0.1, 0][this.level]
-        ? moves[Math.floor(Math.random() * moves.length)]
-        : this.computer.choose(this.game),
-    );
+    return this.game.play(this.computer.choose(this.game, this.level));
   }
   resign() {
     this.game.resign(this.side);

@@ -68,10 +68,10 @@ main.eixo {
   touch-action: none;
   cursor: grab;
 }
-.eixo.plain .cell :is(span, small) {
+:is(.eixo, .setup).plain .cell :is(span, small) {
   display: none;
 }
-.eixo.contrast {
+:is(.eixo, .setup).contrast {
   --light: white;
   --dark: #70868f;
 }
@@ -427,7 +427,7 @@ main.eixo {
 }
 .eixo .cell :is(small, span) {
   color: var(--black);
-  font-size: 2.05cqw;
+  font-size: clamp(9px, 2.3cqw, 14px);
   font-weight: 600;
   line-height: 1;
 }
@@ -530,7 +530,7 @@ main.eixo {
   main.eixo.home footer {
     margin-top: 2px;
   }
-  main.eixo.solo .stage {
+  main.eixo.solo:not(.match) .stage {
     display: none;
   }
 }
@@ -647,3 +647,39 @@ main.eixo {
 .eixo button.zoom-code:not(.cell) { align-self:center; padding:0; background:none; border:none }
 .eixo .zoom-code img.code { width:min(260px,64vw,33svh) }
 .eixo:is(.link,.response-link) img.code { width:min(310px,80vw) }
+
+.eixo.match .cell.hot { box-shadow: inset 0 0 0 2px #30491d; }
+.eixo .board button.cell:focus-visible {outline: 3px solid #00569c;outline-offset:-4px;z-index:2}
+.eixo .cell:is(.dark,.hot) :is(small,span) {color:#091015}
+.eixo .cell :is(small,span) {pointer-events:none}
+@container (max-width: 330px) {
+ .eixo .cell span {top:1px;left:1px}
+ .eixo .cell small {bottom:1px;right:1px}
+ .eixo .cell:is(:has(span),:has(small)) svg {width:78%;left:11%;top:10%}
+}
+
+.last-move {
+  display: none;
+}
+@media (max-width: 820px), (max-height: 550px) {
+  .eixo .bar .desktop {display:none}
+  .eixo .last-move {
+    display: block;
+    color: var(--dim);
+    font-size: 14px;
+  }
+  .eixo .last-move::before {
+    content: "Último lance · ";
+  }
+}
+
+@media (orientation: portrait) and (max-height: 660px) {
+  main.eixo.home:has([data-go="continue"]) .stage {display:none}
+  .eixo .top {height: 52px}
+  .eixo.play .player {height:38px}
+  .eixo.play .panel {gap:6px; padding-block:5px}
+  .eixo.play .stage {width:min(100%,calc(100svh - 316px))}
+  .eixo.review .player {display:none}
+  .eixo.review .stage {padding-top:8px}
+  .eixo.review .panel {gap:6px}
+}

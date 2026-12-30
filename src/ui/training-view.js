@@ -1,3 +1,4 @@
+import { icon } from "./components.js";
 import { course } from "../training/course.js";
 import { square } from "../chess/position.js";
 import { button } from "./view.js";
@@ -169,7 +170,7 @@ export class TrainingView {
       })
       .join("");
     return `<div class="actions tools">${button(session.help === 2 ? "Ocultar dica" : session.help ? "Mostrar jogada" : "Dar uma dica", "hint")}${button(selected ? "Desmarcar" : "Recomeçar", "repeat")}</div>
- <details><summary>Jogar por texto</summary><p>Escolha abaixo ou use as setas no tabuleiro e Enter para confirmar. Cada casa tem uma letra (coluna) e um número (linha).</p>
+ <details><summary>${icon("pieces")}Jogar por texto</summary><p>Escolha abaixo ou use as setas no tabuleiro e Enter para confirmar. Cada casa tem uma letra (coluna) e um número (linha).</p>
  <label for="choices">${selected ? "Destino" : "Peça branca"}</label>
  <select id="choices">${options}</select><div class="actions">${button(selected ? "Mover" : "Selecionar", "choose", true)}</div></details>`;
   }

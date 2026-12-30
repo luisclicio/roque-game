@@ -1,4 +1,4 @@
-export const PROTOCOL = "roque-v1";
+export const PROTOCOL = "roque-v2";
 
 // The fragment stays in the browser. No signaling server or URL shortener.
 export class Invitation {

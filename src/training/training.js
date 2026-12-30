@@ -4,8 +4,25 @@ import { names } from "../ui/board.js";
 
 export class Training {
   completed = new Set();
-  constructor() {
-    this.start(0);
+  constructor(saved) {
+    const valid = (i) => Number.isInteger(i) && i >= 0 && i < course.length;
+    this.start(valid(saved?.index) ? saved.index : 0);
+    if (Array.isArray(saved?.completed))
+      this.completed = new Set(saved.completed.filter(valid));
+    if (
+      !this.line ||
+      !Number.isInteger(saved?.steps) ||
+      saved.steps > this.line.length
+    )
+      return;
+    // Rebuild the guided line from the course, never from a stored board.
+    for (let i = 0; i < saved.steps; i++) {
+      const [from, to] = this.example;
+      this.select(from);
+      this.select(to);
+      if (this.awaitingReply && (i + 1 < saved.steps || !saved.awaitingReply))
+        this.reply();
+    }
   }
   start(index) {
     this.index = index;

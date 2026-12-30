@@ -12,11 +12,14 @@ The invitation and answer carry WebRTC session descriptions in URL fragments. Th
 
 In LAN mode the host may supply their own private IPv4 address if local mDNS lookup fails. This creates a new peer and replaces mDNS hostnames only in the outgoing offer. The address is shared with the recipient in the URL fragment. It is never saved in application storage. This does not provide a relay or overcome client isolation.
 
-### Rematches
+### Round resolution and rematches
+
+Protocol v2 numbers each move and resignation by round and ply. When a player resigns, the other peer acknowledges after any earlier moves on its ordered channel. The sender records the result on acknowledgement. A terminal move in flight takes precedence. Two outstanding resignations resolve to a draw. Both players need the updated app and a fresh invitation.
+
 
 The ordered channel carries a rematch request from each player for the same completed round. Two requests, including simultaneous requests, start a fresh game with colors reversed. A decline closes negotiation for that round. The host chooses guidance for both players. Invitations and answers must agree on the boolean `guided` field. Rematches retain this rule.
 
-`ComputerMatch` runs locally with the same game rules. Advanced play evaluates each legal move and the strongest immediate reply. The other three levels occasionally choose a random legal move (75%, 30% and 10% from beginner to intermediate). The controller cancels pending replies on exit or resignation.
+`ComputerMatch` runs locally with the same game rules. Advanced play evaluates each legal move and the strongest immediate reply. The engine evaluates repetition and other automatic draws before scoring material. At each level it samples moves within 320, 120, 35 or 0 centipawns of the best score, from beginner to advanced. The controller cancels pending replies on exit or resignation.
 
 ### QR codes and recovery
 
@@ -72,4 +75,4 @@ Run `bash scripts/cards.sh` from the project root to refresh the social previews
 
 ## Local game records
 
-`src/records.js` stores one unfinished solo game, the last 30 completed games and device preferences under `roque.v1`. Only move coordinates and promotion choices are needed to replay a game. The rules engine rebuilds positions and notation on demand. Starting a new solo game replaces the previous save. Network sessions cannot be resumed from the archive.
+`src/records.js` stores one unfinished solo game, the last 30 completed games training progress and device preferences under `roque.v1`. Only move coordinates and promotion choices are needed to replay a game. The rules engine rebuilds positions and notation on demand. Starting a new solo game replaces the previous save. Network sessions cannot be resumed from the archive.

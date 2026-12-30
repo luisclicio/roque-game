@@ -30,7 +30,27 @@ export function replay(moves) {
 
 export const opening = replay(demo.slice(0, 8)),
   example = replay(demo);
+function restoreSolo(saved) {
+  if (
+    !saved ||
+    !Array.isArray(saved.moves) ||
+    typeof saved.guided !== "boolean" ||
+    !Number.isFinite(saved.duration) ||
+    !Number.isInteger(saved.level) ||
+    saved.level < 0 ||
+    saved.level > 3 ||
+    !["w", "b"].includes(saved.side)
+  )
+    return null;
+  try {
+    return replay(saved.moves).result ? null : saved;
+  } catch {
+    return null;
+  }
+}
 export class Records {
+  failed = false;
+
   archive = [];
   prefs = {
     coords: true,
@@ -48,18 +68,8 @@ export class Records {
       for (const key of Object.keys(this.prefs))
         if (typeof data.prefs?.[key] === "boolean")
           this.prefs[key] = data.prefs[key];
-      if (
-        data.saved &&
-        Array.isArray(data.saved.moves) &&
-        typeof data.saved.guided === "boolean" &&
-        Number.isFinite(data.saved.duration) &&
-        Number.isInteger(data.saved.level) &&
-        data.saved.level >= 0 &&
-        data.saved.level <= 3 &&
-        ["w", "b"].includes(data.saved.side) &&
-        !replay(data.saved.moves).result
-      )
-        this.saved = data.saved;
+      this.training = data.training;
+      this.saved = restoreSolo(data.saved);
       if (Array.isArray(data.archive))
         this.archive = data.archive
           .slice(0, 30)
@@ -69,7 +79,9 @@ export class Records {
               Array.isArray(r.moves) &&
               Number.isFinite(r.duration),
           );
-    } catch {}
+    } catch {
+      this.failed = true;
+    }
   }
   persist() {
     try {
@@ -77,12 +89,15 @@ export class Records {
         "roque.v1",
         JSON.stringify({
           prefs: this.prefs,
+          training: this.training,
           saved: this.saved,
           archive: this.archive,
         }),
       );
+      this.failed = false;
       return true;
     } catch {
+      this.failed = true;
       return false;
     }
   }
@@ -105,6 +120,6 @@ export class Records {
       this.archive.unshift(entry);
       this.archive.length = Math.min(30, this.archive.length);
     }
-    this.persist();
+    return this.persist();
   }
 }

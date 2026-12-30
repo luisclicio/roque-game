@@ -1,5 +1,6 @@
 import { InstallGuide } from "../../../src/ui/install-guide.js";
 import paths from "./icons.json";
+import {square} from "../../../src/chess/position.js";
 import { Game } from "../../../src/chess/game.js";
 import { Computer } from "../../../src/chess/computer.js";
 import { Board, names } from "../../../src/ui/board.js";
@@ -15,6 +16,8 @@ const root = document.querySelector("main"),
 class LessonView extends View {
   render(...args) {
     super.render(...args);
+    root.classList.toggle("plain",!prefs.coords);
+    root.classList.toggle("contrast",prefs.contrast);
     const controls = {
       undo: "undo",
       guide: "pieces",
@@ -624,6 +627,7 @@ function panel() {
         '<div class="desktop">' +
         title("Partida", status()) +
         "</div>" +
+        (last?`<span class="last-move">${square(last.from)} → ${square(last.to)} · ${translated(last.san)}</span>`:"")+
         (prefs.guided
           ? btn(
               "tips",
@@ -644,7 +648,7 @@ function panel() {
           icon("history") +
             "Jogadas" +
             (last
-              ? " · " + Math.ceil(n / 2) + ". " + translated(last.san)
+              ? `<span class="desktop">· ${Math.ceil(n/2)}. ${translated(last.san)}</span>`
               : ""),
           "link",
         ) +
@@ -713,7 +717,7 @@ function panel() {
       return (
         title(
           "Revisar partida",
-          "Lance " + review.index + " de " + review.game.history.length,
+          (review.game.result?.reason==="resign"?(review.game.result.winner===review.side?"Oponente desistiu":"Você desistiu")+" · ":"")+"Lance " + review.index + " de " + review.game.history.length,
         ) +
         '<div class="bar">' +
         btn("prev", "Anterior", "", !review.index) +
@@ -778,13 +782,7 @@ function paint() {
         : log.scrollHeight;
   if (view === "play" && !mine())
     timer = setTimeout(() => {
-      const random = () =>
-        game.moves[Math.floor(Math.random() * game.moves.length)];
-      commit(
-        !network && Math.random() < [0.75, 0.3, 0.1, 0][level]
-          ? random()
-          : bot.choose(game),
-      );
+      commit(bot.choose(game,network?3:level));
     }, 650);
 }
 const installation = new InstallGuide();

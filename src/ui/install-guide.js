@@ -1,4 +1,5 @@
-export const installLabel = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Instalar Roque`;
+import { icon } from "./components.js";
+export const installLabel = icon("install") + "Instalar Roque";
 
 const manualInstall = {
   ios: "Toque em Compartilhar e depois em Adicionar à Tela de Início.",
@@ -40,7 +41,9 @@ export class InstallGuide {
       : manualInstall[deviceFor(navigator)];
     button.hidden = !install;
     button.onclick = install ?? null;
-    button.nextElementSibling.textContent = install ? "Agora não" : "Entendi";
+    button.nextElementSibling.innerHTML = install
+      ? icon("close") + "Agora não"
+      : icon("check") + "Entendi";
   }
   close() {
     this.dialog?.close();

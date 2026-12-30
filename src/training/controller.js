@@ -19,7 +19,8 @@ export class TrainingController {
     this.panel.live.textContent = "";
   }
   action(action) {
-    if (action === "learn") this.session ??= new Training();
+    if (action === "learn" && !this.session)
+      this.session = new Training(this.view.records?.training);
     if (!this.session) return false;
     if (Object.hasOwn(guides, action)) {
       this.view.guide(guides[action]);
@@ -48,35 +49,36 @@ export class TrainingController {
       const index = Number(action.slice(5));
       if (course[index]) s.start(index);
     }
+    this.save();
     this.panel.render(s);
     return true;
   }
+  save() {
+    const records = this.view.records;
+    if (!records) return;
+    const { index, completed, steps, awaitingReply } = this.session;
+    const next = {
+      index,
+      completed: [...completed],
+      steps: steps.length,
+      awaitingReply,
+    };
+    if (JSON.stringify(records.training) === JSON.stringify(next)) return;
+    records.training = next;
+    records.persist();
+  }
   select(i) {
     this.session.select(i);
+    this.save();
     this.panel.render(this.session, i);
   }
   navigate(event) {
     if (!this.session || !event.target.matches("button.cell")) return;
-    const cell = event.target,
-      i = Number(cell.dataset.index);
-    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[
-      event.key
-    ];
     if (event.key === "Escape") {
       event.preventDefault();
       this.action("repeat");
       return;
     }
-    if (!delta) return;
-    event.preventDefault();
-    if ((delta === -1 && i % 8 === 0) || (delta === 1 && i % 8 === 7)) return;
-    const next = this.view.root.querySelector(
-      '[data-index="' + (i + delta) + '"]',
-    );
-    if (next) {
-      cell.tabIndex = -1;
-      next.tabIndex = 0;
-      next.focus();
-    }
+    this.view.board.navigate(event);
   }
 }

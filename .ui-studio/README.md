@@ -16,9 +16,9 @@ O [HTML jogável](eixo.html) é independente. Permite jogar contra o computador,
 | Solo | 17 | [Cor e nível](telas.html#solo), [sorteio](telas.html#phone-draw-color), [sem guia](telas.html#solo-free) |
 | Convite e resposta | 44 | [Criar](telas.html#create), [revisar regras](telas.html#reading), [QR](telas.html#phone-invite), [permissão negada](telas.html#phone-denied-invite), [resposta](telas.html#answer) |
 | Rede e recuperação | 12 | [Sem rota](telas.html#no-route), [tempo esgotado](telas.html#timeout), [IPv4](telas.html#ip) |
-| Partida | 35 | [Seleção](telas.html#selected), [confirmar lance](telas.html#phone-confirm), [promoção](telas.html#promotion), [roque e captura de passagem](telas.html#special) |
-| Resultado e revisão | 56 | [Vitória](telas.html#win), [derrota](telas.html#loss), [empates](telas.html#draw-types), [revisão](telas.html#example) |
-| Partida em rede | 23 | [Reconexão](telas.html#recover), [pedido recebido](telas.html#phone-rematch-received), [pedido enviado](telas.html#rematch-sent), [cores invertidas](telas.html#rematch-start) |
+| Partida | 36 | [Seleção](telas.html#selected), [confirmar lance](telas.html#phone-confirm), [promoção](telas.html#promotion), [roque e captura de passagem](telas.html#special) |
+| Resultado e revisão | 72 | [Vitória](telas.html#win), [derrota](telas.html#loss), [empates](telas.html#draw-types), [revisão](telas.html#example) |
+| Partida em rede | 25 | [Reconexão](telas.html#recover), [pedido recebido](telas.html#phone-rematch-received), [pedido enviado](telas.html#rematch-sent), [cores invertidas](telas.html#rematch-start) |
 | Preferências | 9 | [Ajustes](telas.html#settings), [alto contraste](telas.html#settings-contrast), [vibração indisponível](telas.html#no-vibration) |
 | Instalação | 7 | [Instalar Roque](telas.html#phone-install), [confirmação](telas.html#native), [instalado](telas.html#installed), [instalação manual](telas.html#manual-install) |
 | Treino | 121 | [Exercícios](telas.html#choose-1), [peças](telas.html#piece-1), [por texto](telas.html#learn-text), [abertura](telas.html#opening-1), [conclusão](telas.html#opening-4-done) |
@@ -28,7 +28,7 @@ O [HTML jogável](eixo.html) é independente. Permite jogar contra o computador,
 Execute `bun run mockups` com Bun, Python 3 e o backend de design configurado. Depois execute `python3 .ui-studio/screens/eixo/verify.py`. A verificação percorre as 38 entradas, compara ações entre os dois formatos e confere dimensões, arquivos e destinos das áreas clicáveis.
 
 - `screens/eixo/flows.py` descreve o grafo de telas e `positions.js` extrai os exercícios, soluções e peças do motor do Roque.
-- `desktop.py` e `mobile.py` desenham as 333 telas em cada formato. A página de fundamentos completa as 667 pranchas.
+- `desktop.py` e `mobile.py` desenham as 352 telas em cada formato. A página de fundamentos completa as 705 pranchas.
 - `gallery.py` combina os destinos e as coordenadas do arquivo de design com `gallery.html`. O HTML não precisa de servidor.
 - `preview.js`, `preview.css` e `icons.json` formam a prévia jogável. Para regenerar o HTML sem atualizar os PNGs, execute `bash .ui-studio/build.sh --no-render`.
 

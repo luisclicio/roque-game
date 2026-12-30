@@ -31,7 +31,10 @@ export class ChessApp {
     this.env = environment;
     this.records = new Records(environment);
     this.view = new View(root, this.records);
+    for (const event of ["online", "offline"])
+      environment.addEventListener(event, () => this.view.connectionStatus());
     enableDrag(root, () => this.play);
+    root.addEventListener("keydown", (event) => this.play?.navigate(event));
     root.addEventListener("change", ({ target }) => {
       const key = target.dataset.pref;
       if (!Object.hasOwn(this.records.prefs, key)) return;
@@ -39,6 +42,7 @@ export class ChessApp {
       root.classList.toggle("plain", !this.records.prefs.coords);
       root.classList.toggle("contrast", this.records.prefs.contrast);
       this.records.persist();
+      this.view.storageNotice();
     });
     this.qr = new QrDialog(root, environment);
     this.training = new TrainingController(this.view);
@@ -48,11 +52,22 @@ export class ChessApp {
   async start() {
     const { location, history } = this.env;
     this.home();
+    if (/^#roque-(v1|qr)=/.test(location.hash)) {
+      history.replaceState(null, "", location.pathname + location.search);
+      return this.view.page(
+        "Convite de uma versão antiga",
+        "Atualizem o Roque nos dois aparelhos e criem um novo convite.",
+        [["Voltar ao início", "home"]],
+      );
+    }
     const compressed = location.hash.startsWith(QrLink.prefix);
     if (!compressed && !location.hash.startsWith(Invitation.prefix)) return;
     const link = location.href;
     history.replaceState(null, "", location.pathname + location.search);
-    if (compressed) this.view.page("Lendo convite…", "Só um instante.");
+    if (compressed)
+      this.view.page("Lendo convite…", "Só um instante.", [cancel], {
+        busy: true,
+      });
     const pending = this.root.firstElementChild;
     try {
       const decoded = compressed ? await QrLink.expand(link) : link;
@@ -88,6 +103,7 @@ export class ChessApp {
     );
   }
   reset() {
+    this.view.live.textContent = "";
     this.previous = null;
     this.reviewing = null;
     this.qr.close();
@@ -182,7 +198,12 @@ export class ChessApp {
     this.view.online = online;
     const guided = invitation?.guided ?? this.guided;
     const side = invitation ? "b" : "w";
-    this.view.page("Preparando o link…", "Mantenha esta aba aberta.", [cancel]);
+    this.view.page(
+      "Preparando o link…",
+      "Mantenha esta aba aberta.",
+      [cancel],
+      { busy: true },
+    );
     let peer;
     try {
       peer = this.createPeer(
@@ -196,6 +217,10 @@ export class ChessApp {
               this.view,
             );
             this.play.render();
+            if (this.view.name === "settings")
+              this.view.feedback(
+                "Partida conectada. Feche as preferências para jogar.",
+              );
           },
           message: (packet) => {
             if (peer === this.peer) this.play.receive(packet);
@@ -250,11 +275,18 @@ export class ChessApp {
     );
     const image = this.root.querySelector(".code");
     this.root.querySelector("textarea").value = this.link;
-    this.qr.display(image, this.link).catch(() => {
-      if (!image.isConnected) return;
-      image.parentElement.remove();
-      this.view.feedback("QR Code indisponível. Compartilhe o link.");
-    });
+    const settings = this.root.querySelector("[data-action=settings]");
+    settings.disabled = true;
+    this.qr
+      .display(image, this.link)
+      .catch(() => {
+        if (!image.isConnected) return;
+        image.parentElement.remove();
+        this.view.feedback("QR Code indisponível. Compartilhe o link.");
+      })
+      .finally(() => {
+        settings.disabled = false;
+      });
   }
   async copy() {
     const peer = this.peer;
@@ -285,6 +317,22 @@ export class ChessApp {
       { field: "Cole a resposta aqui" },
     );
   }
+  async expandInput(field, action) {
+    const original = field.value;
+    const settings = this.root.querySelector("[data-action=settings]");
+    settings.disabled = true;
+    try {
+      const text = await QrLink.expand(original.trim());
+      if (!field.isConnected || field.value !== original) return;
+      if (action === "connect") return this.connect(text);
+      this.review(Invitation.parse(text, "offer"));
+    } catch {
+      if (field.isConnected && field.value === original)
+        this.view.feedback("Link inválido. Copie o endereço completo.");
+    } finally {
+      settings.disabled = false;
+    }
+  }
   async connect(text) {
     const peer = this.peer;
     try {
@@ -298,6 +346,7 @@ export class ChessApp {
       "Conectando…",
       "Voltem às abas do jogo nos dois aparelhos. Se o navegador pedir, permita o acesso à rede local.",
       [cancel],
+      { busy: true },
     );
     try {
       await peer.connect(text);
@@ -317,7 +366,12 @@ export class ChessApp {
       this.root.classList.toggle("plain", !this.records.prefs.coords);
       this.root.classList.toggle("contrast", this.records.prefs.contrast);
       this.previous = null;
-      if (this.play) this.play.render();
+      if (this.play?.review) this.play.review.render();
+      else if (this.play) this.play.render();
+      this.view.storageNotice();
+      this.root
+        .querySelector("[data-action=settings]")
+        ?.focus({ preventScroll: true });
       return;
     }
     if (this.reviewing) {
@@ -349,6 +403,12 @@ export class ChessApp {
           return;
         event.preventDefault();
       }
+      if (action === "retry-save") {
+        const ok = this.records.persist();
+        this.view.storageNotice();
+        if (ok) this.view.feedback("Progresso salvo.");
+        return;
+      }
       if (action === "about") return this.about();
       if (action === "home") return this.home();
       if (action === "save" && this.play?.match.computer) {
@@ -363,7 +423,9 @@ export class ChessApp {
           classes: this.root.className,
           nodes: [...this.root.childNodes],
         };
-        return this.view.menu("settings");
+        this.view.menu("settings");
+        this.root.querySelector("#coords").focus({ preventScroll: true });
+        return;
       }
       if (this.play) return this.play.action(action);
       if (this.reviewing) return this.reviewing.action(action);
@@ -378,6 +440,7 @@ export class ChessApp {
             record?.side ?? "w",
             undefined,
             Boolean(record && record.level == null),
+            record?.result,
           );
         } catch {
           this.view.feedback("Partida indisponível.");
@@ -396,7 +459,13 @@ export class ChessApp {
         return;
       }
       if (this.training.action(action)) return;
-      const input = this.root.querySelector("textarea")?.value;
+      const field = this.root.querySelector("textarea");
+      const input = field?.value;
+      if (
+        (action === "generate" || action === "connect") &&
+        input?.includes(QrLink.prefix)
+      )
+        return this.expandInput(field, action);
       switch (action) {
         case "network":
           return this.view.updateConnection(

@@ -50,6 +50,13 @@ export class Game {
     else if (position.halfMoves >= 100) this.result = { reason: "fifty" };
     else if (count >= 3) this.result = { reason: "repetition" };
   }
+  wouldRepeat(position) {
+    if (position.halfMoves < 4) return false;
+    const key = position.repetitionKey(
+      position.passant < 0 ? [] : [...position.legalMoves()],
+    );
+    return (this.#counts.get(key) ?? 0) >= 2;
+  }
   play({ from, to, promotion }) {
     if (this.result) return false;
     const move = this.moves.find(

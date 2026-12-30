@@ -39,8 +39,8 @@ sleep 1
 kill -0 "$server"
 host open "$url"
 host wait '[data-action=learn]'
-for width in 320 390 768 960 1280; do
-  host set viewport "$width" 850
+for size in 320x568 360x640 390x844 768x1024 960x850 1280x800; do
+  host set viewport "${size%x*}" "${size#*x}"
   host wait --fn 'document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll(".cell").length===64 && Math.abs(document.querySelector(".board").offsetWidth-document.querySelector(".board").offsetHeight)<2'
 done
 host click '[data-action=learn]'
@@ -156,8 +156,20 @@ host click '[data-square=e5]'
 host wait --text 'Escolha uma das casas marcadas'
 host click '[data-square=e2]'
 host wait --fn 'document.querySelectorAll(".target").length===0'
-move host guest e2 e4
-move guest host e7 e5
+host focus '[data-square=e2]'
+host press Enter
+host press ArrowUp
+host press ArrowUp
+host press Enter
+relay host guest
+host wait --fn 'document.activeElement.matches(".board")'
+guest focus '[data-square=e7]'
+guest press Enter
+guest press ArrowUp
+guest press ArrowUp
+guest press Enter
+relay guest host
+host wait --fn 'document.activeElement.dataset.square==="e4" && [...document.querySelectorAll("button.cell")].filter(cell=>!cell.tabIndex).length===1'
 host wait --text 'e5'
 host wait --fn 'document.querySelectorAll(".cell.hot").length===2 && getComputedStyle(document.querySelector(".cell.hot")).backgroundColor === "rgb(145, 173, 108)"'
 host eval 'history.back()'
@@ -168,6 +180,7 @@ host click "[data-action=options]"
 host click '[data-action=confirm]'
 host click '[data-action=resign]'
 relay host guest
+relay guest host
 guest wait --text 'Você venceu'
 host wait --text 'Você desistiu'
 host eval 'history.back()'
@@ -212,3 +225,20 @@ host wait --text 'e4'
 host wait --text "Sem guia"
 move host guest e7 e5
 guest wait --text 'e5'
+
+# Small phones must keep the saved-game actions in reach.
+host open about:blank
+host open "$url"
+host set viewport 320 568
+host click '[data-action=solo]'
+host wait --fn 'document.querySelector("[data-action=start]").getBoundingClientRect().bottom<=innerHeight'
+host click '[data-action=start]'
+host click '[data-action=options]'
+host click '[data-action=save]'
+host wait '[data-action=continue]'
+host wait --fn 'document.querySelector(".utilities").getBoundingClientRect().bottom<=innerHeight && document.documentElement.scrollWidth<=innerWidth'
+host click '[data-action=continue]'
+host click '[data-square=e2]'
+host click '[data-square=e4]'
+host wait 'button[data-square=e2]'
+host wait --fn 'document.querySelector(".bar").getBoundingClientRect().bottom<=innerHeight && document.querySelector(".last-move").offsetWidth>0'

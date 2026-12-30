@@ -23,17 +23,22 @@ function evaluate(position) {
 
 // Negamax with alpha-beta pruning. Check legal replies even at the horizon
 // so mate and stalemate take precedence over material.
-function search(position, depth, alpha, beta) {
+function search(game, position, depth, alpha, beta) {
   const moves = position.legalMoves();
   const first = moves.next();
   if (first.done) return position.inCheck() ? -100000 - depth : 0;
-  if (position.halfMoves >= 100 || position.insufficientMaterial()) return 0;
+  if (
+    position.halfMoves >= 100 ||
+    position.insufficientMaterial() ||
+    game.wouldRepeat(position)
+  )
+    return 0;
   if (!depth) return evaluate(position);
   let best = -Infinity;
   for (const move of [first.value, ...moves]) {
     best = Math.max(
       best,
-      -search(position.after(move), depth - 1, -beta, -alpha),
+      -search(game, position.after(move), depth - 1, -beta, -alpha),
     );
     alpha = Math.max(alpha, best);
     if (alpha >= beta) break;
@@ -42,19 +47,25 @@ function search(position, depth, alpha, beta) {
 }
 
 export class Computer {
-  choose(game) {
+  choose(game, level = 3) {
     if (game.result) return null;
+    // One pawn is worth 100. Limit mistakes instead of choosing arbitrary
+    // legal moves, and keep the search window exact within the whole band.
+    const tolerance = [320, 120, 35, 0][level] ?? 0;
     let best = -Infinity;
-    let choices = [];
+    const scores = [];
     for (const move of game.moves) {
-      // Keep ties exact so equally good moves can vary across games.
-      const score = -search(game.position.after(move), 1, -Infinity, 1 - best);
-      if (score > best) {
-        best = score;
-        choices = [];
-      }
-      if (score === best) choices.push(move);
+      const score = -search(
+        game,
+        game.position.after(move),
+        1,
+        -Infinity,
+        1 - best + tolerance,
+      );
+      best = Math.max(best, score);
+      scores.push({ move, score });
     }
-    return choices[Math.floor(Math.random() * choices.length)];
+    const choices = scores.filter(({ score }) => score >= best - tolerance);
+    return choices[Math.floor(Math.random() * choices.length)].move;
   }
 }

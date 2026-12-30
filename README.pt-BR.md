@@ -32,6 +32,8 @@ Comece com qualquer peão branco. Depois, descubra por que ele anda para a frent
 |---|---|---|
 | ![Opções de partida e treino](docs/screenshots/home.png) | ![Oito casas que o cavalo pode alcançar](docs/screenshots/pieces.png) | ![Peão com opções de avanço e captura](docs/screenshots/capture.png) |
 
+O Roque lembra os exercícios concluídos e o passo atual da abertura guiada neste aparelho.
+
 ## Jogar contra o computador
 
 Escolha [**Contra o computador**](docs/screenshots/solo.png), escolha sua cor, a dificuldade e o modo guiado. Toque em **Começar partida**. O computador responde aos seus lances até a partida terminar, inclusive offline. **Jogar novamente** inverte as cores.
@@ -40,7 +42,7 @@ Em **Opções da partida**, escolha **Salvar e sair** para continuar depois. **M
 
 ## Jogar a dois
 
-Comece em **Jogar com alguém**.
+Comece em **Jogar com alguém**. Atualizem o Roque nos dois aparelhos e gerem um novo convite. Se ambos desistirem antes de receber o aviso do adversário, a rodada termina empatada. Se um lance anterior já encerrou a partida, vale o resultado desse lance.
 
 O jogo começa no modo local. Se estiverem em redes diferentes, ative **Jogar pela internet** ao criar a partida. Quem receber o convite precisa escolher **Aceitar e ativar internet**. Cada navegador consulta o [STUN da Cloudflare](https://developers.cloudflare.com/realtime/turn/) apenas ao criar ou aceitar uma partida pela internet. A Cloudflare verá seu IP público e a outra pessoa também poderá vê-lo. Algumas redes bloqueiam a conexão direta. O Roque não usa retransmissão por TURN. Ao voltar ao início, a opção fica desligada novamente.
 

@@ -3,7 +3,7 @@ import { Invitation } from "./signaling.js";
 // Shorter QR payloads produce larger modules on small screens. The ordinary
 // clipboard links keep their original format even on older browsers.
 export class QrLink {
-  static prefix = "#roque-qr=";
+  static prefix = "#roque-qr2=";
   static async compact(link) {
     if (!globalThis.CompressionStream) return link;
     const url = new URL(link);

@@ -17,6 +17,24 @@ const describe = (p) =>
       (color(p) === "w" ? "brancas" : "pretas");
 
 export class Board {
+  navigate(event, flip = false) {
+    const cell = event.target;
+    const delta =
+      { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[event.key] *
+      (flip ? -1 : 1);
+    if (!delta) return;
+    event.preventDefault();
+    const index = Number(cell.dataset.index);
+    if ((delta === 1 && index % 8 === 7) || (delta === -1 && index % 8 === 0))
+      return;
+    const next = cell.parentElement.querySelector(
+      '[data-index="' + (index + delta) + '"]',
+    );
+    if (!next) return;
+    cell.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  }
   render({
     pos,
     flip = false,
@@ -60,7 +78,7 @@ export class Board {
       return `<${tag} ${semantics} class="${classes.join(" ")}" data-index="${i}" data-square="${name}" aria-label="${hint}${name}, ${describe(p)} ${state}">${piece(p)}${z % 8 ? "" : "<span>" + name[1] + "</span>"}${z >= 56 ? "<small>" + name[0] + "</small>" : ""}</${tag}>`;
     }).join("");
     return (
-      '<div class="board" role="group" aria-label="Tabuleiro">' +
+      '<div class="board" role="group" tabindex="-1" aria-label="Tabuleiro">' +
       cells +
       "</div>"
     );

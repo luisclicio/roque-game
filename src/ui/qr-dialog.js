@@ -1,3 +1,4 @@
+import { icon } from "./components.js";
 import { QrLink } from "../network/qr-link.js";
 
 function stop(stream) {
@@ -29,7 +30,7 @@ export class QrDialog {
     const dialog = this.root.ownerDocument.createElement("dialog");
     dialog.className = "qr";
     dialog.setAttribute("aria-labelledby", "qr-title");
-    dialog.innerHTML = `<h2 id="qr-title">${title}</h2><p>${description}</p>${content}<div role="status" class="feedback"></div><div class="actions"><button data-action="qr-close">${back}</button></div>`;
+    dialog.innerHTML = `<h2 id="qr-title">${title}</h2><p>${description}</p>${content}<div role="status" class="feedback"></div><div class="actions"><button data-action="qr-close">${icon(back === "Voltar" ? "back" : "link")}${back}</button></div>`;
     this.#dialog = dialog;
     this.root.append(dialog);
     dialog.addEventListener("cancel", () => this.close());
@@ -64,7 +65,7 @@ export class QrDialog {
           .querySelector(".actions")
           .insertAdjacentHTML(
             "afterbegin",
-            '<button class="primary" data-action="scan-answer">Ler resposta</button>',
+            `<button class="primary" data-action="scan-answer">${icon("qr")}Ler resposta</button>`,
           );
     } catch {
       dialog.querySelector(".feedback").textContent =

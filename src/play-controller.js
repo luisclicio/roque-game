@@ -39,6 +39,7 @@ export class PlayController {
     if (game !== this.current) {
       this.current = game;
       this.round++;
+      this.cursor = null;
       this.started = Date.now();
       this.completed = false;
       this.previousCount = undefined;
@@ -56,6 +57,20 @@ export class PlayController {
       this.screen.records.record(this.match, duration);
     const moved = game.history.length > this.previousCount;
     this.previousCount = game.history.length;
+    if (this.screen.name === "settings") {
+      if (this.recovering || game.result)
+        this.screen.feedback(
+          this.recovering
+            ? "Reconectando…"
+            : "Partida encerrada. Feche as preferências para ver o resultado.",
+        );
+      else if (message) this.screen.feedback(message);
+      else if (moved)
+        this.screen.feedback(
+          "Oponente jogou. Feche as preferências para voltar à partida.",
+        );
+      return;
+    }
     if (this.review && !this.recovering) return;
     this.review = null;
     if (
@@ -74,7 +89,15 @@ export class PlayController {
       this.selected = this.promotion = null;
       this.confirming = false;
     }
+    const root = this.screen.root,
+      active = root.ownerDocument.activeElement;
+    const hadFocus = root.contains(active);
+    const focusedCell = hadFocus && active.matches("button.cell");
+    const onBoard = focusedCell || (hadFocus && active.matches(".board"));
+    const action = hadFocus ? active.dataset.action : null;
+    this.cursor ??= side === "w" ? 52 : 12;
     this.view.render(this.match, {
+      cursor: this.cursor,
       guided: this.guided,
       connected: this.connected,
       recovering: this.recovering,
@@ -89,6 +112,17 @@ export class PlayController {
       duration: this.duration,
       round: this.round,
     });
+    if (hadFocus) {
+      const focus =
+        (onBoard
+          ? (root.querySelector('button.cell[tabindex="0"]') ??
+            root.querySelector(".play .board"))
+          : action
+            ? root.querySelector('[data-action="' + action + '"]')
+            : null) ??
+        root.querySelector('button.cell[tabindex="0"],.panel button,.board');
+      focus?.focus({ preventScroll: true });
+    }
     if (moved)
       effects(this.screen.root, this.screen.records.prefs, game.history.at(-1));
   }
@@ -96,8 +130,22 @@ export class PlayController {
     this.match.receive(packet);
     this.render();
   }
+  navigate(event) {
+    if (!event.target.matches("button.cell")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      this.selected = null;
+      this.render();
+      return;
+    }
+    this.screen.board.navigate(event, this.match.side === "b");
+    this.cursor = Number(
+      this.screen.root.ownerDocument.activeElement.dataset.index,
+    );
+  }
   select(i) {
     if (this.recovering) return;
+    this.cursor = i;
     const { game, myTurn, side } = this.match;
     if (!myTurn || this.confirming || this.promotion !== null) return;
     if (i === this.selected) this.selected = null;
@@ -133,6 +181,7 @@ export class PlayController {
     this.render();
   }
   back() {
+    if (this.match.resigning) return;
     if (this.review || this.panelName || this.pending) {
       this.review = this.panelName = this.pending = null;
       return this.render();

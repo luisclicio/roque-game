@@ -193,7 +193,7 @@ test("promotion waits for a choice and updates the remote board", async () => {
 });
 
 test("an invalid link can be dismissed without exposing it in page content", () => {
-  const ui = mount(base + "#roque-v1=unreadable");
+  const ui = mount(base + "#roque-v2=unreadable");
   expect(ui.env.location.hash).toBe("");
   expect(ui.find("h1").textContent).toBe("Confira o link");
   expect(ui.root.textContent).not.toMatch(/unreadable/);
@@ -521,7 +521,7 @@ test("saved games restore from local storage without network choices or invitati
   root.querySelector("[data-action=continue]").click();
   expect(restored.play.match.game.history[0].san).toBe("e4");
   restored.reset();
-  expect(ui.env.localStorage.getItem("roque.v1")).not.toContain("roque-v1=");
+  expect(ui.env.localStorage.getItem("roque.v1")).not.toContain("roque-v2=");
 });
 
 test("QR and copy are available together and scanner fallback keeps the original invitation", async () => {
@@ -539,5 +539,198 @@ test("QR and copy are available together and scanner fallback keeps the original
   expect(ui.find("textarea").readOnly).toBe(false);
   ui.app.back();
   expect(ui.find("textarea").value).toBe(link);
+  ui.app.home();
+});
+
+test("malformed unfinished game cannot erase a valid archive", async () => {
+  const { Records } = await import("../src/records.js");
+  const ui = mount();
+  const archive = [
+    {
+      side: "w",
+      moves: [],
+      duration: 3,
+      result: { reason: "resign", winner: "b" },
+    },
+  ];
+  ui.env.localStorage.setItem(
+    "roque.v1",
+    JSON.stringify({
+      archive,
+      saved: {
+        side: "w",
+        guided: true,
+        level: 2,
+        duration: 10,
+        moves: [{ from: 52, to: 28 }],
+      },
+    }),
+  );
+  const records = new Records(ui.env);
+  expect(records.saved).toBeNull();
+  records.prefs.coords = false;
+  expect(records.persist()).toBe(true);
+  expect(new Records(ui.env).archive).toEqual(archive);
+});
+test("a failed autosave stays visible and clears after successful retry", () => {
+  const ui = mount();
+  const { records } = ui.app;
+  records.env = {
+    localStorage: {
+      setItem() {
+        throw Error("quota");
+      },
+    },
+  };
+  ui.action("solo");
+  ui.action("start");
+  expect(ui.find(".storage-warning")).toBeTruthy();
+  ui.move("e2");
+  expect(ui.find(".storage-warning")).toBeTruthy();
+  records.env = ui.env;
+  ui.move("e4");
+  expect(ui.find(".storage-warning")).toBeNull();
+  ui.app.home();
+});
+test("training restores progress and board preferences", () => {
+  const ui = mount();
+  ui.action("settings");
+  ui.find("#coords").click();
+  ui.find("#contrast").click();
+  ui.action("back");
+  ui.action("learn");
+  ui.move("e2", "e4");
+  ui.find("#exercise").value = "10";
+  ui.find("#exercise").dispatchEvent(
+    new ui.env.Event("change", { bubbles: true }),
+  );
+  ui.move("e2", "e4");
+  ui.action("reply");
+  ui.action("home");
+  const root = ui.env.document.createElement("main");
+  ui.env.document.body.append(root);
+  const app = new ChessApp(root, ui.env);
+  app.start();
+  root.querySelector("[data-action=learn]").click();
+  expect(root.matches(".plain.contrast")).toBe(true);
+  expect(app.training.session.completed.has(0)).toBe(true);
+  expect(app.training.session.index).toBe(10);
+  expect(app.training.session.steps.length).toBe(1);
+  expect(app.training.session.awaitingReply).toBe(false);
+});
+test("a remote move updates the game behind preferences without closing them", async () => {
+  const { createPeer, clients } = createPair();
+  const host = mount(base, createPeer);
+  host.action("friends");
+  host.action("create");
+  host.action("host");
+  await tick();
+  const guest = mount(host.find("textarea").value, createPeer);
+  guest.action("accept");
+  await tick();
+  host.action("answer");
+  host.find("textarea").value = guest.find("textarea").value;
+  host.action("connect");
+  guest.action("settings");
+  host.move("e2", "e4");
+  clients[1].recovering(true);
+  clients[1].recovering(false);
+  expect(guest.find("h1").textContent).toBe("Preferências");
+  guest.action("back");
+  guest.move("e7", "e5");
+  expect(host.app.play.match.game.history.length).toBe(2);
+});
+test("compressed links can be pasted on both sides", async () => {
+  const { QrLink } = await import("../src/network/qr-link.js");
+  const { createPeer } = createPair();
+  const host = mount(base, createPeer);
+  host.action("friends");
+  host.action("create");
+  host.action("host");
+  await tick();
+  const guest = mount(base, createPeer);
+  guest.action("friends");
+  guest.action("join");
+  for (const [ui, type, action] of [
+    [guest, "offer", "generate"],
+    [host, "answer", "connect"],
+  ]) {
+    const link = Invitation.encode(base, id, {
+      type,
+      sdp: "v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n".repeat(
+        10,
+      ),
+    });
+    const field = ui.find("textarea");
+    field.value = await QrLink.compact(link);
+    expect(field.value).toContain(QrLink.prefix);
+    await ui.app.expandInput(field, action);
+    if (type === "offer") {
+      guest.action("accept");
+      await tick();
+      host.action("answer");
+    }
+  }
+  expect(host.app.play.match.side).toBe("w");
+  expect(guest.app.play.match.side).toBe("b");
+});
+test("read-only review retains resignation in completed and archived games", () => {
+  const ui = mount();
+  ui.action("solo");
+  ui.action("start");
+  ui.action("options");
+  ui.action("confirm");
+  ui.action("resign");
+  ui.action("replay");
+  expect(ui.root.textContent).toContain("Você desistiu");
+  ui.app.back();
+  ui.action("home");
+  ui.action("history");
+  ui.action("past0");
+  expect(ui.root.textContent).toContain("Você desistiu");
+  expect(ui.root.textContent).toContain("Concluir revisão");
+});
+
+test("settings cannot detach a pending QR code, and remain available after it resolves", async () => {
+  const { createPeer } = createPair();
+  const ui = mount(base, createPeer);
+  const pending = Promise.withResolvers();
+  ui.app.qr.display = () => pending.promise;
+  ui.action("friends");
+  ui.action("create");
+  ui.action("host");
+  await tick();
+  const link = ui.find("textarea").value;
+  expect(ui.find("[data-action=settings]").disabled).toBe(true);
+  pending.resolve();
+  await tick();
+  ui.action("settings");
+  expect(ui.find("h1").textContent).toBe("Preferências");
+  ui.action("back");
+  expect(ui.find("textarea").value).toBe(link);
+  ui.app.home();
+});
+
+test("solo keyboard focus survives computer replies and Escape clears selection", async () => {
+  const ui = mount();
+  ui.action("solo");
+  ui.action("start");
+  const key = (key) =>
+    ui.env.document.activeElement.dispatchEvent(
+      new ui.env.KeyboardEvent("keydown", { key, bubbles: true }),
+    );
+  ui.find("[data-square=e2]").focus();
+  ui.move("e2");
+  key("Escape");
+  expect(ui.app.play.selected).toBeNull();
+  ui.move("e2");
+  key("ArrowUp");
+  key("ArrowUp");
+  expect(ui.env.document.activeElement.dataset.square).toBe("e4");
+  ui.env.document.activeElement.click();
+  await Bun.sleep(600);
+  expect(ui.env.document.activeElement.dataset.square).toBe("e4");
+  expect(ui.root.querySelectorAll('button.cell[tabindex="0"]').length).toBe(1);
+  expect(ui.app.view.live.textContent).toContain("Sua vez");
   ui.app.home();
 });
