@@ -42,8 +42,9 @@ def render(phone):
         desc=80 if len(body)>88 else 62 if len(body)>53 else 46
         field=state.get('field')
         media=state.get('qr') or state.get('scan')
+        media_height=300 if state.get("large") else 174
         spacing=53 if phone else 60
-        extra=(58 if field else 0)+(174 if media else 0)+len(state.get('steps',[]))*60
+        extra=(58 if field else 0)+(media_height if media else 0)+len(state.get('steps',[]))*60
         needed=58+desc+extra+spacing*len(actions)
         b=(y+d+(56 if match else 20) if show_board else 105) if phone else max(122,(850-needed)/2)
         h=max(844 if phone else 800,b+needed+20)
@@ -87,10 +88,6 @@ def render(phone):
         label(a,b,l,46,title,22 if len(title)>23 else 25 if phone else 28,danger if state.get('error') else ink,'b')
         label(a,b+44,l,desc,body,15,dim)
         top=b+desc+58
-        if field:
-            box(a,top,l,46,black,9,danger if state.get('error') else line)
-            label(a+12,top,l-24,46,field,14,ink)
-            top+=58
         for mark,step in state.get('steps',[]):
             symbol(mark,a,top+18,lime,20)
             label(a+34,top,l-34,58,step,14,ink)
@@ -101,14 +98,19 @@ def render(phone):
             symbol('qr',a+l/2-22,top+55,dim,44)
             top+=174
         if state.get('qr'):
-            size=5
+            size=9 if state.get("large") else 5
             m=len(matrix)*size
             left=a+(l-m)/2
             box(left,top,m,m,ink,6)
             for row,bits in enumerate(matrix):
                 for col,bit in enumerate(bits):
                     if bit:box(left+col*size,top+row*size,size,size,black)
-            top+=174
+            if state.get('zoom'): go(box(left,top,m,m),state['zoom'])
+            top+=media_height
+        if field:
+            box(a,top,l,46,black,9,danger if state.get('error') else line)
+            label(a+12,top,l-24,46,field,14,ink)
+            top+=58
         if key=='home':
             hints=['Na mesma rede ou pela internet','Escolha a cor e a dificuldade','Treine com exercícios guiados']
             for j,(text,dest,mark) in enumerate(actions[:3]):

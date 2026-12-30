@@ -52,6 +52,13 @@ for key,color,level,guide in [('solo',0,1,True),('solo-free',0,1,False)]+[('solo
 page('draw-color','Sorteio de cores','A cor é escolhida antes do primeiro lance.',('Brancas','play','pieces'),('Pretas','black','pieces'))
 
 group='Convite e resposta'
+def invitation(key,body,guided=True):
+    page(key,'Mostre o convite',body,
+         ('Copiar link do convite','link-copied','copy'),
+         ('Ler resposta','permission-answer' if guided else 'waiting-free','qr'),
+         ('Colar resposta','answer','link'),
+         field='https://roque.invalid/#convite',qr=True,zoom='link',primary=1)
+
 page('friends','Jogar com alguém','Cada pessoa joga no próprio aparelho.',('Criar partida','create','create'),('Entrar com convite','join','join'),home)
 for online in (False,True):
     for guided in (True,False):
@@ -63,7 +70,7 @@ for online in (False,True):
              ('Modo guiado · '+('Ativado' if guided else 'Desativado'),route('create',online,not guided),'guided'),
              ('Internet · '+('Ativada' if online else 'Desativada'),route('create',not online),'network'),
              ('Criar convite','prepare' if not online and guided else route('invite'),'qr'),primary=2)
-        page(route('invite'),'Mostre o convite','Etapa 1 de 3 · '+rule,('Ler resposta','permission-answer' if guided else 'waiting-free','qr'),('Usar link','link','link'),('Cancelar','friends','close'),qr=True)
+        invitation(route('invite'),'Etapa 1 de 3 · Mostre o código ou envie o link. '+rule,guided)
         page(route('accept'),'Você joga de pretas',rule+' '+privacy,('Aceitar e ativar internet' if online else 'Aceitar convite','response' if guided else 'response-free','check'),('Cancelar','friends','close'),flip=True)
 page('prepare','Preparando o link…','Mantenha esta aba aberta enquanto o navegador verifica a rede.',('Convite pronto','invite','qr'),('Sem rota de rede','no-route','error'),('Navegador incompatível','unsupported','error'),('Cancelar','friends','close'))
 page('join','Entrar com convite','Use a câmera ou cole o link que recebeu.',('Ler QR Code','permission-invite','qr'),('Colar convite','paste','link'),('Cancelar','friends','close'))
@@ -81,12 +88,13 @@ for guest in (False,True):
     label='resposta' if guest else 'convite'
     next_step=('Aguardar conexão','guest-wait','clock') if guest else ('Já tenho a resposta','answer','join')
     field='https://roque.invalid/#'+label
-    page(key,'Envie a resposta' if guest else 'Convide alguém','Compartilhe o endereço somente com a outra pessoa.',('Copiar '+label,key+'-copied','copy'),next_step,('Mostrar QR Code','response' if guest else 'invite','qr'),('Falha no QR Code','qr-failed-'+key,'error'),('Cópia indisponível',key+'-manual','error'),field=field)
-    page('qr-failed-'+key,'Código indisponível','Não foi possível gerar o QR Code. Envie o link por mensagem.',('Usar link',key,'link'),home,error=True)
+    origin='response' if guest else 'invite'
+    page(key,'QR Code da '+label if guest else 'QR Code do convite','Mostre o código à outra pessoa.',('Voltar',origin,'back'),('Falha no QR Code','qr-failed-'+key,'error'),('Cópia indisponível',key+'-manual','error'),qr=True,large=True)
+    page('qr-failed-'+key,'Código indisponível','Envie o link por mensagem.',('Copiar link',key+'-copied','copy'),next_step,home,field=field,error=True)
     for suffix,body in [('-copied','Link copiado. Envie para a outra pessoa.'),('-manual','Selecione o endereço e copie manualmente.')]:
-        page(key+suffix,'Link copiado' if suffix=='-copied' else 'Copie o link',body,next_step,('Voltar ao link',key,'back'),field=field)
+        page(key+suffix,'Envie a resposta' if guest else 'Mostre o convite',body,next_step,('Voltar',origin,'back'),field=field,qr=True)
 for suffix in ('','-free'):
-    page('response'+suffix,'Mostre a resposta','Etapa 2 de 3 · Quem criou deve ler este código.',('Aguardar conexão','guest-wait'+suffix,'clock'),('Usar link','response-link','link'),('Cancelar','friends','close'),qr=True,flip=True)
+    page('response'+suffix,'Envie a resposta','Etapa 2 de 3 · Mostre o código ou envie o link e aguarde aqui.',('Copiar link da resposta','response-link-copied','copy'),('Aguardar conexão','guest-wait'+suffix,'clock'),field='https://roque.invalid/#resposta',qr=True,zoom='response-link',flip=True)
     page('guest-wait'+suffix,'Aguardando leitura…','Mantenha esta aba aberta enquanto a outra pessoa lê a resposta.',('Conectado','pair-black'+suffix,'check'),('Resposta expirada','expired','error'),('Ver resposta','response'+suffix,'qr'),flip=True)
     page('waiting'+suffix,'Conectando…','Etapa 3 de 3 · Voltem às abas do jogo nos dois aparelhos.',('Conectado','pair'+suffix,'check'),('Tempo esgotado','timeout','clock'),('Resposta rejeitada','failed-answer','error'),('Falha de rede','error','network'),('Cancelar','friends','close'))
 page('answer','Receba a resposta','Leia o código ou cole o link enviado de volta.',('Conectar','waiting','check'),('Ler QR Code','permission-answer','qr'),('Resposta inválida','invalid-answer','error'),('Ver convite','invite','back'),field='Cole a resposta aqui')
@@ -106,7 +114,7 @@ page('unsupported','WebRTC indisponível','Use outro navegador para jogar a dois
 page('advanced','Opções avançadas','Se os aparelhos não se encontram, tente incluir seu endereço local no convite.',('Usar IP do Wi-Fi','ip','network'),('Testar sem rede','offline','error'),home)
 page('ip','IP deste aparelho','Nos detalhes do Wi-Fi, procure o IPv4 privado deste aparelho. Não use o endereço do roteador.',('Criar convite com IP','ip-invite','qr'),('IP inválido','invalid-ip','error'),('Falha de permissão','ip-failed','error'),field='192.168.1.20')
 page('invalid-ip','Confira o endereço','Informe um IPv4 privado válido deste aparelho, como 192.168.1.20.',('Corrigir endereço','ip','back'),home,field='192.168.1.999',error=True)
-page('ip-invite','Convite com IP local','Este convite inclui seu endereço IP. Mostre apenas à pessoa que vai jogar.',('Ler resposta','permission-answer','qr'),('Usar link','link','link'),home,qr=True)
+invitation('ip-invite','Este convite inclui seu IP local. Compartilhe só com quem vai jogar.')
 
 group='Partida'
 def match(key,title,body,*actions,pos=opening,**state):

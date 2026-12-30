@@ -54,9 +54,9 @@ A câmera precisa de HTTPS ou localhost e de permissão. O Roque lê as imagens 
 
 ### Por link
 
-1. Abram o mesmo site nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Criar convite → Usar link**, copia o convite e envia para a outra pessoa. Mantenha essa aba aberta.
-2. Quem joga de pretas abre o link e escolhe **Aceitar convite**. Também pode colar o link em **Entrar com convite**. Depois, usa **Usar link → Copiar resposta** e devolve o link inteiro.
-3. Na aba original, quem criou a partida escolhe **Já tenho a resposta**, cola o link recebido e toca em **Conectar**. Se o navegador bloquear a cópia, selecione o texto e copie manualmente.
+1. Abram o mesmo site nos dois aparelhos. Quem joga de brancas escolhe **Criar partida → Criar convite → Copiar link do convite** e envia para a outra pessoa. Mantenha essa aba aberta.
+2. Quem joga de pretas abre o link e escolhe **Aceitar convite**. Também pode colar o link em **Entrar com convite**. Depois, usa **Copiar link da resposta** e devolve o link inteiro.
+3. Na aba original, quem criou a partida escolhe **Colar resposta**, cola o link recebido e toca em **Conectar**. Se o navegador bloquear a cópia, selecione o texto e copie manualmente.
 
 Durante uma queda breve, o jogo pausa por até 30 segundos e continua se o WebRTC recuperar a conexão. Fechar a aba ou perder o canal encerra a sessão. Se a conexão inicial pela rede local falhar, quem criou a partida pode escolher **Opções avançadas → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.
 

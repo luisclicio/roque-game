@@ -414,6 +414,7 @@ function scenarioPanel(frame) {
     : "";
   return (
     title(frame.title, frame.body) +
+    (frame.qr ? '<img class="code" alt="QR Code de exemplo" src="' + qr("Roque Demo", "data-url", { border: 4, scale: 6 }) + '">' : "") +
     field +
     lens +
     frame.actions
@@ -441,7 +442,7 @@ function scenario(dest) {
   }
   if (["invite", "ip-invite", "response", "response-free"].includes(dest))
     return go("invite");
-  if (["link", "response-link"].includes(dest)) return go("link");
+
   if (dest.startsWith("pair-black")) return start(true);
   if (dest === "learn") training.reset();
   if (dest === "create") mode = "host";
@@ -530,40 +531,19 @@ function panel() {
               : "Convite de demonstração."),
         ) + mainButton("invite", "Aceitar convite")
       );
-    case "invite":
+    case "invite": {
+      const host = mode === "host";
+      const label = host ? "convite" : "resposta";
       return (
-        title(
-          mode === "host" ? "Mostre o convite" : "Mostre a resposta",
-          "Etapa " +
-            (mode === "host" ? 1 : 2) +
-            " de 3 · QR Code de demonstração",
-        ) +
-        '<img class="code" alt="Código de exemplo" src="' +
-        qr("Roque Demo", "data-url", { border: 4, scale: 6 }) +
-        '">' +
-        mainButton(
-          "waiting",
-          mode === "host" ? "Ler resposta" : "Aguardar conexão",
-        ) +
-        btn("link", "Usar link")
+        title(host ? "Mostre o convite" : "Envie a resposta",
+          host ? "Etapa 1 de 3 · Mostre o código ou envie o link. Depois, leia ou cole a resposta." : "Etapa 2 de 3 · Mostre o código ou envie o link e aguarde aqui.") +
+        '<button class="zoom-code" data-go="scene:' + (host ? "link" : "response-link") + '" aria-label="Ampliar QR Code"><img class="code" alt="QR Code de exemplo" src="' +
+        qr("Roque Demo", "data-url", { border: 4, scale: 6 }) + '"></button>' +
+        '<input readonly value="https://roque.invalid/#' + label + '" aria-label="Link de exemplo">' +
+        btn("copy", host ? "Copiar link do convite" : "Copiar link da resposta", host ? "" : "cta") +
+        (host ? mainButton("waiting", "Ler resposta") + btn("scene:answer", icon("link") + "Colar resposta") : btn("waiting", "Aguardar conexão"))
       );
-    case "link":
-      return (
-        title(
-          "Compartilhar link",
-          "Este endereço serve apenas para a prévia.",
-        ) +
-        '<input readonly value="https://roque.invalid/#demo" aria-label="Convite de exemplo">' +
-        mainButton("copy", "Copiar link") +
-        btn(
-          mode === "host" ? "scene:answer" : "scene:guest-wait",
-          mode === "host" ? "Já tenho a resposta" : "Aguardar conexão",
-        ) +
-        btn(
-          "scene:" + (mode === "host" ? "link-manual" : "response-link-manual"),
-          "Simular cópia indisponível",
-        )
-      );
+    }
     case "waiting":
       return (
         title("Conectando…", "Etapa 3 de 3 · Aguarde o outro aparelho.") +

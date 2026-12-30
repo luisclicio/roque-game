@@ -644,3 +644,6 @@ main.eixo {
   height: 50px;
   color: var(--accent);
 }
+.eixo button.zoom-code:not(.cell) { align-self:center; padding:0; background:none; border:none }
+.eixo .zoom-code img.code { width:min(260px,64vw,33svh) }
+.eixo:is(.link,.response-link) img.code { width:min(310px,80vw) }

@@ -2,6 +2,8 @@
 
 [Explorar todas as telas](telas.html) · [Jogar na prévia](eixo.html) · [Ver a instalação](captures/install.png)
 
+O [convite](telas.html#phone-invite) e a [resposta](telas.html#phone-response) mostram o link logo abaixo do QR Code. Toque no código para ampliar. Quem criou a partida pode ler ou colar a resposta.
+
 ## Como revisar
 
 Abra `telas.html` a partir desta pasta. A galeria usa os PNGs locais de `previews/`. Pesquise pelo título, ação ou identificador e escolha **Mesa** ou **Celular**. A opção **Mostrar áreas clicáveis** revela as transições, inclusive nas casas do tabuleiro. Anterior e Próxima percorrem o catálogo. Os controles da própria prancha seguem o fluxo escolhido.

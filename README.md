@@ -54,9 +54,9 @@ Camera access requires HTTPS or localhost and permission. Roque reads the frames
 
 ### By link
 
-1. Open the same site on both devices. White chooses **Criar partida → Criar convite → Usar link**, copies the invitation and sends it privately. Keep the original tab open.
-2. Black opens the link and chooses **Aceitar convite**, or pastes it under **Entrar com convite**. Choose **Usar link → Copiar resposta** and send the full reply back.
-3. In the original tab, White selects **Já tenho a resposta**, pastes the reply and chooses **Conectar**. If copying is unavailable, select and copy the text manually.
+1. Open the same site on both devices. White chooses **Criar partida → Criar convite → Copiar link do convite** and sends it privately. Keep the original tab open.
+2. Black opens the link and chooses **Aceitar convite**, or pastes it under **Entrar com convite**. Choose **Copiar link da resposta** and send the full reply back.
+3. In the original tab, White selects **Colar resposta**, pastes the reply and chooses **Conectar**. If copying is unavailable, select and copy the text manually.
 
 During a brief interruption, the board pauses for up to 30 seconds and resumes if WebRTC recovers. Closing a tab or losing the channel ends the session. If local setup fails, the host can choose **Opções avançadas → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.
 
