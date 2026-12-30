@@ -319,7 +319,7 @@ main.eixo {
     padding: 0;
   }
   .eixo .stage {
-    width: min(100%, 34svh);
+    width: min(100%, 34svh, max(180px, 100svh - 492px));
     margin: 18px auto;
   }
   .eixo:not(.home, .match) .stage {
@@ -464,6 +464,9 @@ main.eixo {
     display: block;
     width: min(100%, 28svh);
     margin-bottom: 0;
+  }
+  main.eixo.solo:not(.match) .stage {
+    width: min(100%, 28svh, max(170px, 100svh - 554px));
   }
   .eixo:is(.friends, .create, .solo) .panel {
     padding-top: 20px;

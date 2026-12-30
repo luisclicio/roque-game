@@ -41,7 +41,7 @@ host open "$url"
 host wait '[data-action=learn]'
 for size in 320x568 360x640 390x844 768x1024 960x850 1280x800; do
   host set viewport "${size%x*}" "${size#*x}"
-  host wait --fn 'document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll(".cell").length===64 && Math.abs(document.querySelector(".board").offsetWidth-document.querySelector(".board").offsetHeight)<2'
+  host wait --fn 'document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= Math.max(innerHeight, Math.ceil(document.querySelector("main").getBoundingClientRect().bottom + scrollY)) && document.querySelectorAll(".cell").length===64 && Math.abs(document.querySelector(".board").offsetWidth-document.querySelector(".board").offsetHeight)<2'
 done
 host click '[data-action=learn]'
 host click '[data-square=e2]'
