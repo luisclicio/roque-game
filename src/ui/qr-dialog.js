@@ -51,9 +51,9 @@ export class QrDialog {
       guest ? "Sua resposta" : "Seu convite",
       guest
         ? "Quem criou a partida deve ler este código na aba original do Roque. Aguarde aqui."
-        : "No outro aparelho, abra o Roque e escolha Entrar com convite → Ler QR Code.",
+        : "No outro aparelho, abra o Roque e escolha Jogar com alguém → Entrar com convite → Ler QR Code.",
       '<img alt="QR Code da partida" hidden>',
-      "Voltar ao link",
+      "Voltar",
     );
     const image = dialog.querySelector("img");
     try {
@@ -76,7 +76,7 @@ export class QrDialog {
       answer ? "Ler resposta" : "Ler convite",
       "Enquadre o código inteiro. A imagem fica neste aparelho.",
       '<video muted autoplay playsinline aria-label="Câmera"></video>',
-      "Usar link",
+      answer ? "Colar resposta" : "Colar convite",
     );
     const video = dialog.querySelector("video");
     const status = dialog.querySelector(".feedback");

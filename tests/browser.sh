@@ -104,6 +104,12 @@ start_qr_match() {
   host wait 'button[data-square=e2]'
   relay host guest
 }
+check_share() {
+  "$1" wait --fn '(() => {const image=document.querySelector("img.code"), field=document.querySelector("textarea");return image?.naturalWidth>0 && image.offsetWidth>0 && field.offsetWidth>0 && field.getBoundingClientRect().top>=image.getBoundingClientRect().bottom && document.documentElement.scrollWidth<=innerWidth})()'
+  "$1" eval 'Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{window.copied=text}}})' >/dev/null
+  "$1" click '[data-action=copy]'
+  "$1" wait --fn 'window.copied===document.querySelector("textarea").value && !!document.querySelector("img.code").offsetWidth'
+}
 start_match() {
   host click '[data-action=host]'
   wait_for_link host
@@ -112,7 +118,7 @@ start_match() {
   host wait 'dialog[open]'
   host eval 'history.back()'
   host wait --fn '!document.querySelector("dialog[open]") && document.querySelector("textarea")?.value===window.initialOffer'
-  host click summary
+  check_share host
   host click '[data-action=answer]'
   host eval 'history.back()'
   host wait --fn 'document.querySelector("textarea")?.value===window.initialOffer'
@@ -123,7 +129,7 @@ start_match() {
   if [[ ${1:-} == online ]]; then guest wait --text 'Cloudflare'; fi
   guest click '[data-action=accept]'
   wait_for_link guest
-  guest click summary
+  check_share guest
   answer=$(guest get value textarea)
   host click '[data-action=answer]'
   host fill textarea "$answer" >/dev/null

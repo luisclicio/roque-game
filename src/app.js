@@ -236,17 +236,15 @@ export class ChessApp {
     const description = host
       ? this.manualAddress
         ? "Este convite inclui seu IP local. Compartilhe só com quem vai jogar."
-        : "Etapa 1 de 3 · Peça à outra pessoa para ler o código."
-      : "Etapa 2 de 3 · Mostre a resposta a quem criou a partida e aguarde aqui.";
+        : "Etapa 1 de 3 · Mostre o código ou envie o link. Depois, leia ou cole a resposta."
+      : "Etapa 2 de 3 · Mostre o código ou envie o link e aguarde aqui.";
     this.view.screen(
       "invite",
       `<h1>${host ? "Mostre o convite" : "Envie a resposta"}</h1><p>${description}</p>
  <button class="expand-code" data-action="qr" aria-label="Ampliar QR Code"><img class="code" alt="QR Code da partida" hidden></button>
- ${host ? btn("scan-answer", "Ler resposta", "cta") : ""}
- <details><summary>${icon("link")}Usar link</summary>
- <textarea readonly rows="2" aria-label="${host ? "Convite" : "Resposta"}"></textarea>
- ${btn("copy", host ? "Copiar convite" : "Copiar resposta", "cta")}
- ${host ? btn("answer", "Já tenho a resposta") : ""}</details>`,
+ <textarea readonly rows="1" aria-label="${host ? "Link do convite" : "Link da resposta"}"></textarea>
+ ${btn("copy", host ? "Copiar link do convite" : "Copiar link da resposta", host ? "" : "cta")}
+ ${host ? btn("scan-answer", "Ler resposta", "cta") + btn("answer", "Colar resposta") : ""}`,
       undefined,
       { status: this.view.online ? "Internet" : "Rede local" },
     );
@@ -255,24 +253,37 @@ export class ChessApp {
     this.qr.display(image, this.link).catch(() => {
       if (!image.isConnected) return;
       image.parentElement.remove();
-      this.root.querySelector("details").open = true;
       this.view.feedback("QR Code indisponível. Compartilhe o link.");
     });
   }
   async copy() {
     const peer = this.peer;
     const field = this.root.querySelector("textarea");
-    field.select();
     try {
       await this.env.navigator.clipboard.writeText(field.value);
       if (field.isConnected && this.peer === peer)
         this.view.feedback("Link copiado. Envie para a outra pessoa.");
     } catch {
-      if (field.isConnected)
+      if (field.isConnected) {
+        field.select();
         this.view.feedback(
           "Copie manualmente o texto selecionado e envie para a outra pessoa.",
         );
+      }
     }
+  }
+  answer() {
+    return this.view.page(
+      "Receba a resposta",
+      "Leia o QR Code da outra pessoa ou cole o link que ela enviou de volta.",
+      [
+        ["Ler QR Code", "scan-answer"],
+        ["Conectar", "connect"],
+        ["Ver convite", "show"],
+        cancel,
+      ],
+      { field: "Cole a resposta aqui" },
+    );
   }
   async connect(text) {
     const peer = this.peer;
@@ -315,15 +326,7 @@ export class ChessApp {
     }
     if (this.play && (!this.play.match.game.result || this.play.review))
       return this.play.back();
-    if (this.root.querySelector('[data-action="show"]')) {
-      this.share("w");
-      this.root.querySelector("details").open = true;
-      return;
-    }
-    if (this.root.querySelector("details[open]")) {
-      this.root.querySelector("details").open = false;
-      return;
-    }
+    if (this.root.querySelector('[data-action="show"]')) return this.share("w");
     if (this.root.querySelector("#online,[data-action=generate]"))
       return this.view.menu("friends");
     this.home();
@@ -402,8 +405,15 @@ export class ChessApp {
           );
         case "qr":
           return this.qr.show(this.link, this.guest);
-        case "qr-close":
-          return this.qr.close();
+        case "qr-close": {
+          const scanning = this.root.querySelector("dialog video");
+          this.qr.close();
+          if (scanning) {
+            if (this.view.name === "invite") this.answer();
+            this.root.querySelector("textarea")?.focus();
+          }
+          return;
+        }
         case "scan-invite":
           return this.scan(false);
         case "scan-answer":
@@ -492,17 +502,7 @@ export class ChessApp {
         case "copy":
           return this.copy();
         case "answer":
-          return this.view.page(
-            "Receba a resposta",
-            "Leia o QR Code da outra pessoa ou cole o link que ela enviou de volta.",
-            [
-              ["Ler QR Code", "scan-answer"],
-              ["Conectar", "connect"],
-              ["Ver convite", "show"],
-              cancel,
-            ],
-            { field: "Cole a resposta aqui" },
-          );
+          return this.answer();
         case "show":
           return this.share("w");
         case "connect":

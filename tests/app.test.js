@@ -523,3 +523,21 @@ test("saved games restore from local storage without network choices or invitati
   restored.reset();
   expect(ui.env.localStorage.getItem("roque.v1")).not.toContain("roque-v1=");
 });
+
+test("QR and copy are available together and scanner fallback keeps the original invitation", async () => {
+  const { createPeer: peer } = createPair();
+  const ui = mount(base, peer);
+  ui.action("friends");
+  ui.action("create");
+  ui.action("host");
+  await tick();
+  const link = ui.find("textarea").value;
+  expect(ui.find(".code")).toBeTruthy();
+  expect(ui.find("[data-action=copy]")).toBeTruthy();
+  ui.action("scan-answer");
+  ui.action("qr-close");
+  expect(ui.find("textarea").readOnly).toBe(false);
+  ui.app.back();
+  expect(ui.find("textarea").value).toBe(link);
+  ui.app.home();
+});

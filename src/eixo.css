@@ -668,32 +668,19 @@ main.eixo {
 }
 .eixo .expand-code img.code {
   display: block;
-  width: min(260px, 74vw);
+  width: min(260px, 64vw, 33svh);
 }
 .eixo .expand-code img[hidden] {
   visibility: hidden;
 }
-.eixo summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-}
-.eixo details > *:not(summary) {
-  width: 100%;
-  margin-top: 8px;
-}
-.eixo details[open] summary {
-  color: var(--accent);
+.eixo.invite textarea[readonly] {
+  margin: 0;
+  resize: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .eixo .panel .tipbox {
   margin: 0;
   text-align: left;
   padding: 12px;
-}
-.eixo.invite:has(details[open]) .expand-code,
-.eixo.invite:has(details[open]) [data-action="scan-answer"] {
-  display: none;
 }

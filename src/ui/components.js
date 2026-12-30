@@ -53,7 +53,7 @@ const actions = {
   "scan-answer": "qr",
   generate: "check",
   accept: "check",
-  answer: "next",
+  answer: "link",
   connect: "network",
   rematch: "again",
   resume: "play",
