@@ -49,7 +49,7 @@ test("illegal, non-goal and unsafe moves explain the problem without advancing",
   for (const [id, line, message] of [
     ["first", "e2e5", /primeira/],
     ["capture", "e4e5", /permitido/],
-    ["king", "e1d2", /sob ataque/],
+    ["king", "e3d3", /sob ataque/],
     ["check", "c1b2", /continuaria/],
     ["mate", "g6h6", /escapar/],
     ["mate", "g6f7", /afogamento/],

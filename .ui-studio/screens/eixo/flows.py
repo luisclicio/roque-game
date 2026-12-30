@@ -121,14 +121,14 @@ def match(key,title,body,*actions,pos=opening,**state):
     page(key,title,body,*actions,pos=pos,match=True,**state)
 
 options=('Opções da partida','options','more')
-logs=('Jogadas','moves','history')
+logs=('Lances','moves','history')
 match('play','Sua vez','Toque ou arraste uma peça. Experimente o peão de e2.',('Selecionar e2','selected','pieces'),('Recolher dica','hidden-tip','guided'),logs,options,('Lances especiais','special','pieces'),pos=initial,focus=52,targets={52:'selected'})
 match('selected','Peão em e2','Avance uma ou duas casas. Toque novamente para desmarcar.',('Mover para e4','thinking','play'),('Mover para e3','short','play'),('Arrastar a peça','drag','pieces'),('Desmarcar','play','close'),('Lance inválido','illegal','error'),pos=initial,focus=52,dots=[36,44],targets={52:'play',36:'thinking',44:'short',28:'illegal'})
 match('drag','Solte em e4','A casa de destino fica marcada durante o arraste.',('Soltar a peça','thinking','check'),('Cancelar','play','close'),pos=e4,focus=36,hot=[52,36],targets={36:'thinking'})
 match('short','Peão em e3','As pretas respondem com e5.',('Desfazer','play','undo'),options,pos=move(initial,(52,44),(12,28)),hot=[12,28])
 match('illegal','Lance inválido','O peão não pode avançar três casas. Escolha uma das casas marcadas.',('Tentar novamente','selected','again'),resume,pos=initial,focus=52,dots=[36,44],error=True)
 match('thinking','Pensando…','Você avançou o peão para e4. Agora é a vez das pretas.',('Resposta · e5','after','cpu'),('Desfazer','play','undo'),options,pos=e4,hot=[52,36])
-match('after','Sua vez','1. e4  e5 · O bispo já pode sair pela diagonal.',('Desfazer','play','undo'),('Cavalo em g1','knight','pieces'),('Jogadas','moves-two','history'),options,('Vitória','win','check'),('Derrota','loss','flag'),('Empate','draw-types','again'),pos=e5,hot=[12,28],targets={62:'knight'})
+match('after','Sua vez','1. e4  e5 · O bispo já pode sair pela diagonal.',('Desfazer','play','undo'),('Cavalo em g1','knight','pieces'),('Lances','moves-two','history'),options,('Vitória','win','check'),('Derrota','loss','flag'),('Empate','draw-types','again'),pos=e5,hot=[12,28],targets={62:'knight'})
 match('knight','Cavalo em g1','Salte para f3 para atacar o peão de e5.',('Mover para f3','knight-moved','play'),('Desmarcar','after','back'),pos=e5,focus=62,dots=[45,47,52],targets={45:'knight-moved',62:'after'})
 match('knight-moved','Cavalo em f3','2. Cf3  Cc6 · As pretas defenderam o peão.',('Desfazer','after','undo'),('Seguir a abertura','example','review'),options,pos=move(e5,(62,45),(1,18)),hot=[1,18])
 match('hidden-tip','Sua vez','A dica está recolhida.',('Mostrar dica','play','guided'),logs,options,pos=initial)
@@ -142,7 +142,7 @@ match('options','Partida','Casual · Rodada 1',('Continuar jogando','after','pla
 match('resumed','Partida retomada','Casual · 1. e4  e5 · Sua vez',('Continuar jogando','after','play'),options,pos=e5)
 match('save-failed','Não foi possível salvar','A partida continua nesta aba. Libere espaço e tente novamente.',('Tentar salvar','saved','save'),('Continuar jogando','after','play'),pos=e5,error=True)
 match('resign','Desistir da partida?','O computador vence se você confirmar.',('Continuar jogando','after','play'),('Confirmar desistência','result','flag'),pos=e5)
-match('confirm','Confirmar lance?','Peão de e2 para e4. A jogada só vale após sua confirmação.',('Confirmar','thinking','check'),('Cancelar','selected','close'),pos=initial,focus=52,hot=[36],targets={36:'thinking'})
+match('confirm','Confirmar lance?','Peão de e2 para e4. O lance só vale após sua confirmação.',('Confirmar','thinking','check'),('Cancelar','selected','close'),pos=initial,focus=52,hot=[36],targets={36:'thinking'})
 capture=placement('Ke1 Pe4 pd5 ke8')
 match('capture','Captura disponível','O peão de e4 pode capturar em d5.',('Capturar em d5','captured','pieces'),('Desmarcar','special','close'),pos=capture,focus=36,ring=27,targets={27:'captured'})
 match('captured','Peão capturado','exd5 · Você tem um peão a mais.',('Desfazer','capture','undo'),('Outros lances','special','next'),pos=move(capture,(36,27)),hot=[36,27],taken='♟  +1')
@@ -174,8 +174,8 @@ page('draw-types','Motivos de empate','Exemplos de encerramento automático.',('
 for key,reason,pos in [('draw','A posição se repetiu três vezes.',initial),('stalemate','Afogamento. O rei preto não tem lance e não está em xeque.',placement('ka8 Kc6 Qb6')),('material','Material insuficiente para dar mate.',placement('Ke1 ke8')),('fifty','Cinquenta lances de cada lado sem captura nem avanço de peão.',placement('Ke1 Ra1 ke8'))]:
     match(key,'Empate',reason,('Revanche','solo-again','again'),('Revisar posição','position-'+key,'review'),home,pos=pos)
     match('position-'+key,'Posição final',reason,('Voltar ao resultado',key,'back'),home,pos=pos)
-match('moves','Jogadas','Escolha um lance para revisar a posição.',('Voltar à partida','play','back'),pos=initial)
-match('moves-two','Jogadas','1. e4  e5 · Selecione um lance.',('1. e4','line-1','history'),('1… e5','line-2','history'),('Continuar jogando','after','play'),pos=e5)
+match('moves','Lances','Escolha um lance para revisar a posição.',('Voltar à partida','play','back'),pos=initial)
+match('moves-two','Lances','1. e4  e5 · Selecione um lance.',('1. e4','line-1','history'),('1… e5','line-2','history'),('Continuar jogando','after','play'),pos=e5)
 lines={
 'line':('Partida','e2e4 e7e5','after'),
 'example':('Abertura italiana','e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4 c3d4 c5b4 b1c3 f6e4','history'),
@@ -217,7 +217,7 @@ net('resigning','Confirmando desistência…','Aguardando o outro aparelho.',('C
 net('mutual','Empate','Os dois jogadores desistiram ao mesmo tempo.',('Pedir revanche','rematch-sent','again'),('Revisar partida','mutual-review','review'),exit_game)
 net('recover','Reconectando…','Partida pausada por até 30 segundos. Mantenha o jogo aberto.',('Conexão restabelecida','recovered','check'),('Tempo esgotado','lost','clock'))
 net('recovered','Conexão restabelecida','A posição e o turno foram preservados.',('Retomar partida','pair-after','play'))
-net('lost','Conexão perdida','Não foi possível retomar a partida. Criem um novo convite.',retry,exit_game,error=True)
+net('lost','Conexão perdida','A partida ficou em Minhas partidas. Para jogar de novo, criem outro convite.',('Revisar partida','line-2','review'),exit_game,error=True)
 net('rematch-sent','Revanche solicitada','Aguardando a outra pessoa. Não é preciso trocar novos códigos.',('Pedido aceito','rematch-start','check'),('Pedido recusado','rematch-declined','close'),('Conexão encerrada','ended','network'))
 net('rematch-received','Pedido de revanche','A outra pessoa pediu revanche. Você jogará de pretas.',('Aceitar revanche','rematch-start','again'),('Recusar','rematch-refused','close'),('Conexão encerrada','ended','network'),exit_game)
 for key,text in [('rematch-declined','A outra pessoa recusou.'),('rematch-refused','Você recusou o pedido.')]:

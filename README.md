@@ -60,7 +60,7 @@ Camera access requires HTTPS or localhost and permission. Roque reads the frames
 2. Black opens the link and chooses **Aceitar convite**, or pastes it under **Entrar com convite**. Choose **Copiar link da resposta** and send the full reply back.
 3. In the original tab, White selects **Colar resposta**, pastes the reply and chooses **Conectar**. If copying is unavailable, select and copy the text manually.
 
-During a brief interruption, the board pauses for up to 30 seconds and resumes if WebRTC recovers. Closing a tab or losing the channel ends the session. If local setup fails, the host can choose **Opções avançadas → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.
+During a brief interruption, the board pauses for up to 30 seconds and resumes if WebRTC recovers. Closing a tab or losing the channel ends the session, and the moves stay in **Minhas partidas** for review. If local setup fails, the host can choose **Opções avançadas → Usar IP do Wi-Fi**, enter their own device’s private IPv4 address from Wi-Fi settings and share the new invitation privately. This link includes that address. Use only the new pair of links and return to the original game tabs. Client isolation can still prevent a direct connection.
 
 The host chooses **Modo guiado** for both players. Review the setting before accepting. Turning it off hides hints and legal destinations. Chess rules still apply.
 

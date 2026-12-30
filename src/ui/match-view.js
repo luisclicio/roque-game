@@ -9,15 +9,16 @@ import {
   translated,
   labels,
   clock,
+  plies,
 } from "./components.js";
 const reasons = {
   mutual: "Os dois jogadores desistiram ao mesmo tempo.",
   mate: "Xeque-mate. O rei está sob ataque e não tem defesa.",
   stalemate:
-    "Afogamento. O rei não está em xeque, mas não há jogadas possíveis.",
+    "Afogamento. O rei não está em xeque, mas não há lances possíveis.",
   material: "Não há peças suficientes para dar xeque-mate.",
   repetition: "A mesma posição apareceu três vezes.",
-  fifty: "Foram 50 jogadas de cada lado sem capturas nem avanço de peão.",
+  fifty: "Foram 50 lances de cada lado sem capturas nem avanço de peão.",
 };
 export class MatchView {
   constructor(view) {
@@ -130,7 +131,7 @@ export class MatchView {
         actions,
         {
           board,
-          summary: `<div class="summary"><b>Você ${score.join(" × ")} ${match.computer ? "Computador" : "Oponente"}</b><small>${icon("clock")}${clock(duration)} · ${game.history.length} lances</small></div>`,
+          summary: `<div class="summary"><b>Você ${score.join(" × ")} ${match.computer ? "Computador" : "Oponente"}</b><small>${icon("clock")}${clock(duration)} · ${plies(game.history.length)}</small></div>`,
         },
       );
     }
@@ -195,7 +196,7 @@ export class MatchView {
     if (panelName === "moves")
       return this.view.screen(
         "move-list",
-        "<h1>Jogadas</h1><p>Escolha um lance para revisar a posição.</p>" +
+        "<h1>Lances</h1><p>Escolha um lance para revisar a posição.</p>" +
           log(game) +
           btn("resume", "Continuar jogando", "cta"),
         board,
@@ -203,7 +204,7 @@ export class MatchView {
       );
     const n = game.history.length;
     const lastMove = last
-      ? `<span class="last-move">${square(last.from)} → ${square(last.to)} · ${translated(last.san)}</span>`
+      ? `<span class="last-move">${square(last.from)} → ${square(last.to)}${last.san === square(last.to) ? "" : " · " + translated(last.san)}</span>`
       : "";
     const panel =
       '<div class="desktop"><h1>Partida</h1><p>' +
@@ -221,7 +222,7 @@ export class MatchView {
       btn(
         "moves",
         icon("history") +
-          "Jogadas" +
+          "Lances" +
           (last
             ? `<span class="desktop">· ${Math.ceil(n / 2)}. ${translated(last.san)}</span>`
             : ""),

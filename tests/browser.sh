@@ -41,14 +41,14 @@ host open "$url"
 host wait '[data-action=learn]'
 for size in 320x568 360x640 390x844 768x1024 960x850 1280x800; do
   host set viewport "${size%x*}" "${size#*x}"
-  host wait --fn 'document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll(".cell").length===64 && Math.abs(document.querySelector(".board").offsetWidth-document.querySelector(".board").offsetHeight)<2'
+  host wait --fn 'document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= Math.max(innerHeight, Math.ceil(document.querySelector("main").getBoundingClientRect().bottom + scrollY)) && document.querySelectorAll(".cell").length===64 && Math.abs(document.querySelector(".board").offsetWidth-document.querySelector(".board").offsetHeight)<2'
 done
 host click '[data-action=learn]'
 host click '[data-square=e2]'
 host press ArrowUp
 host press Enter
 host wait --text 'Você avançou uma casa'
-for pair in e4d5 b1c3 c1f4 a2h2 d4d7 e1f2 c1e3 e1g1 g6g7; do
+for pair in e4d5 b1c3 c1f4 a2h2 d4d7 e3f3 c1e3 e1g1 g6g7; do
   host click '[data-action^=task-]'
   host click "[data-square=${pair:0:2}]"
   host click "[data-square=${pair:2:2}]"

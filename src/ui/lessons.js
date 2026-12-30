@@ -64,7 +64,7 @@ export const guides = {
   },
   "guide-5": {
     title: "Rei",
-    body: "Anda uma casa em qualquer direção. Nunca pode terminar o lance sob ataque.",
+    body: "Anda uma casa em qualquer direção. Nunca pode terminar a jogada sob ataque.",
     actions: [
       ["Rever peças", "guide"],
       ["Voltar ao treino", "learn"],

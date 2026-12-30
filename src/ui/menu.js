@@ -9,6 +9,7 @@ import {
   labels,
   result,
   clock,
+  plies,
 } from "./components.js";
 export function menu(
   view,
@@ -102,7 +103,7 @@ export function menu(
               "past" + i,
               "history",
               result({ result: outcome }, s),
-              moves.length + " lances · " + clock(duration),
+              plies(moves.length) + " · " + clock(duration),
             ),
           )
           .join("") +

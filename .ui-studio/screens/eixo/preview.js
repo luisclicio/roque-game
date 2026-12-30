@@ -225,6 +225,7 @@ function commit(move) {
   if (game.result) return finish();
   paint();
   if (
+    !dropped &&
     prefs.animation &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
@@ -248,7 +249,8 @@ function commit(move) {
     );
   }
 }
-let audio;
+let audio,
+  dropped = false;
 function clickSound(capture) {
   try {
     audio ??= new AudioContext();
@@ -275,6 +277,7 @@ function select(i) {
   notice = "";
   if (selected === i) selected = null;
   else if (game.moves.some((m) => m.from === i)) selected = i;
+  else if (selected === null) notice = "Escolha primeiro uma peça sua.";
   else notice = "Lance inválido.";
   paint();
 }
@@ -292,6 +295,7 @@ function finish() {
   go("result", true);
 }
 function result(g, s) {
+  if (g.result.reason === "lost") return "Partida interrompida";
   return !g.result.winner
     ? "Empate"
     : g.result.winner === s
@@ -311,7 +315,7 @@ function clock(seconds) {
 const translated = (s) =>
   s.replace(/[RNBQK]/g, (c) => ({ R: "T", N: "C", B: "B", Q: "D", K: "R" })[c]);
 function moves(g) {
-  if (!g.history.length) return "<p>Nenhuma jogada ainda.</p>";
+  if (!g.history.length) return "<p>Nenhum lance ainda.</p>";
   return (
     '<div class="log">' +
     g.history
@@ -432,6 +436,15 @@ function scenario(dest) {
     home();
     if (dest === "friends") go("friends");
     return;
+  }
+  if (dest === "lost" && game && !game.result) {
+    game.result = { reason: "lost" };
+    archive.unshift({
+      game,
+      side,
+      duration: Math.round((Date.now() - started) / 1000),
+      network,
+    });
   }
   if (dest === "rematch-start") return start(true, true);
   if (dest === "pair-after") return go("play", true);
@@ -601,7 +614,7 @@ function panel() {
               "past" + i,
               "history",
               result(g, s),
-              g.history.length + " lances · " + clock(duration),
+              g.history.length + (g.history.length === 1 ? " lance" : " lances") + " · " + clock(duration),
             ),
           )
           .join("") +
@@ -627,7 +640,7 @@ function panel() {
         '<div class="desktop">' +
         title("Partida", status()) +
         "</div>" +
-        (last?`<span class="last-move">${square(last.from)} → ${square(last.to)} · ${translated(last.san)}</span>`:"")+
+        (last?`<span class="last-move">${square(last.from)} → ${square(last.to)}${last.san===square(last.to)?"":" · "+translated(last.san)}</span>`:"")+
         (prefs.guided
           ? btn(
               "tips",
@@ -646,7 +659,7 @@ function panel() {
         btn(
           "moves",
           icon("history") +
-            "Jogadas" +
+            "Lances" +
             (last
               ? `<span class="desktop">· ${Math.ceil(n/2)}. ${translated(last.san)}</span>`
               : ""),
@@ -681,7 +694,7 @@ function panel() {
       );
     case "moves":
       return (
-        title("Jogadas", "Escolha um lance para revisar a posição.") +
+        title("Lances", "Escolha um lance para revisar a posição.") +
         moves(game) +
         mainButton("back", "Continuar jogando")
       );
@@ -701,7 +714,7 @@ function panel() {
             stalemate: "Afogamento",
           }[game.result.reason] ?? "Empate",
         ) +
-        `<div class="summary"><b>Você  ${score[0]} × ${score[1]}  ${network ? "Oponente" : "Computador"}</b><small>${icon("clock")}${clock(archive[0].duration)} · ${game.history.length} lances</small></div>` +
+        `<div class="summary"><b>Você  ${score[0]} × ${score[1]}  ${network ? "Oponente" : "Computador"}</b><small>${icon("clock")}${clock(archive[0].duration)} · ${game.history.length} ${game.history.length === 1 ? "lance" : "lances"}</small></div>` +
         (network
           ? mainButton("again", "Pedir revanche") +
             btn(
@@ -923,8 +936,10 @@ root.addEventListener("pointerup", (e) => {
     .elementFromPoint(e.clientX, e.clientY)
     ?.closest("button.cell");
   selected = +d.el.dataset.index;
+  dropped = true;
   if (target && target !== d.el) select(+target.dataset.index);
   else paint();
+  dropped = false;
 });
 root.addEventListener("pointercancel", () => {
   drag = null;
