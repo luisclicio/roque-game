@@ -32,6 +32,7 @@ export class Review {
           ? "Oponente desistiu"
           : "Você desistiu"
         : {
+            lost: "Conexão perdida",
             mate: "Xeque-mate",
             mutual: "Desistência simultânea",
             repetition: "Empate por repetição",

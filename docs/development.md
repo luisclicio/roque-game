@@ -19,7 +19,7 @@ Protocol v2 numbers each move and resignation by round and ply. When a player re
 
 The ordered channel carries a rematch request from each player for the same completed round. Two requests, including simultaneous requests, start a fresh game with colors reversed. A decline closes negotiation for that round. The host chooses guidance for both players. Invitations and answers must agree on the boolean `guided` field. Rematches retain this rule.
 
-`ComputerMatch` runs locally with the same game rules. Advanced play evaluates each legal move and the strongest immediate reply. The engine evaluates repetition and other automatic draws before scoring material. At each level it samples moves within 320, 120, 35 or 0 centipawns of the best score, from beginner to advanced. The controller cancels pending replies on exit or resignation.
+`ComputerMatch` runs locally with the same game rules. The first three levels evaluate each legal move and the strongest immediate reply. Advanced play searches deeper for up to 300 ms and follows captures to the end before scoring. Against a lone king, the evaluation rewards driving it to the edge. The engine evaluates repetition and other automatic draws before scoring material. At each level it samples moves within 320, 120, 35 or 0 centipawns of the best score, from beginner to advanced. The controller cancels pending replies on exit or resignation.
 
 ### QR codes and recovery
 
@@ -75,4 +75,4 @@ Run `bash scripts/cards.sh` from the project root to refresh the social previews
 
 ## Local game records
 
-`src/records.js` stores one unfinished solo game, the last 30 completed games training progress and device preferences under `roque.v1`. Only move coordinates and promotion choices are needed to replay a game. The rules engine rebuilds positions and notation on demand. Starting a new solo game replaces the previous save. Network sessions cannot be resumed from the archive.
+`src/records.js` stores one unfinished solo game, the last 30 completed games training progress and device preferences under `roque.v1`. Only move coordinates and promotion choices are needed to replay a game. The rules engine rebuilds positions and notation on demand. Starting a new solo game replaces the previous save. If a connection drops or the page closes mid-game, the moves are archived with the reason `lost`. Network sessions cannot be resumed from the archive.

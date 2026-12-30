@@ -60,7 +60,7 @@ A câmera precisa de HTTPS ou localhost e de permissão. O Roque lê as imagens 
 2. Quem joga de pretas abre o link e escolhe **Aceitar convite**. Também pode colar o link em **Entrar com convite**. Depois, usa **Copiar link da resposta** e devolve o link inteiro.
 3. Na aba original, quem criou a partida escolhe **Colar resposta**, cola o link recebido e toca em **Conectar**. Se o navegador bloquear a cópia, selecione o texto e copie manualmente.
 
-Durante uma queda breve, o jogo pausa por até 30 segundos e continua se o WebRTC recuperar a conexão. Fechar a aba ou perder o canal encerra a sessão. Se a conexão inicial pela rede local falhar, quem criou a partida pode escolher **Opções avançadas → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.
+Durante uma queda breve, o jogo pausa por até 30 segundos e continua se o WebRTC recuperar a conexão. Fechar a aba ou perder o canal encerra a sessão, e os lances ficam em **Minhas partidas** para revisão. Se a conexão inicial pela rede local falhar, quem criou a partida pode escolher **Opções avançadas → Usar IP do Wi-Fi**, informar o IPv4 privado do próprio aparelho (não o do roteador) e copiar o novo convite. O link inclui esse endereço. Troquem apenas o novo par de links e voltem às abas originais do jogo. Redes que isolam os aparelhos podem impedir até essa conexão.
 
 Quem cria a partida define o **Modo guiado** para os dois. Confira a escolha antes de aceitar. Sem o guia, as dicas e os destinos possíveis ficam ocultos. As regras continuam valendo.
 
@@ -72,7 +72,7 @@ Com o guia ligado, toque em uma peça para ver os destinos possíveis. Pontos in
 |---|---|---|
 | ![O cavalo pode atacar o peão central](docs/screenshots/opening.png) | ![Tabuleiro e histórico no celular](docs/screenshots/match.png) | ![Vitória por desistência](docs/screenshots/victory.png) |
 
-As jogadas passam diretamente entre os aparelhos por WebRTC. Recarregar ou fechar a aba encerra a sessão. Redes que isolam os aparelhos podem impedir a conexão. Compartilhe os links apenas com quem vai jogar.
+Os lances passam diretamente entre os aparelhos por WebRTC. Recarregar ou fechar a aba encerra a sessão. Redes que isolam os aparelhos podem impedir a conexão. Compartilhe os links apenas com quem vai jogar.
 
 ## Como rodar
 

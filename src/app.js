@@ -139,7 +139,8 @@ export class ChessApp {
     if (this.play?.match.game.result) return this.play.disconnect();
     const waiting = !this.play,
       guest = this.guest,
-      online = this.view.online;
+      online = this.view.online,
+      interrupted = this.play?.interrupt();
     this.reset();
     this.view.online = online && waiting && !guest;
     const retry = guest
@@ -160,11 +161,13 @@ export class ChessApp {
     else if (reason === "timeout" && waiting)
       message =
         "A resposta chegou, mas o outro aparelho não respondeu a tempo. Voltem às abas originais do jogo e confiram a rede.";
+    if (interrupted) message += " A partida ficou em Minhas partidas.";
     this.view.page(
       waiting ? "Não foi possível conectar" : "Conexão perdida",
       message,
       [
         ...(waiting ? [retry] : []),
+        ...(interrupted ? [["Revisar partida", "past0"]] : []),
         ...(waiting && !guest && !online
           ? [["Opções avançadas", "advanced"]]
           : []),

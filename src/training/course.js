@@ -112,13 +112,13 @@ export const course = [
   },
   {
     id: "king",
-    title: "Proteja o rei",
+    title: "Capture com o rei",
     piece: "K",
-    position: setup("Ke1 pd2 pf2 rd8 ka8"),
+    position: setup("Ke3 pd3 pf3 rd8 ka8"),
     goal: "Capture com o rei o peão que está sem proteção. A torre preta protege o outro.",
     hint: "A torre preta vigia a coluna da esquerda. O peão à direita está sem defesa.",
-    example: "e1f2",
-    accept: (m) => m.to === indexOfSquare("f2"),
+    example: "e3f3",
+    accept: (m) => m.to === indexOfSquare("f3"),
     retry:
       "Seu rei está seguro ali, mas pode também capturar o peão que a torre não protege.",
     success:

@@ -13,10 +13,11 @@ function clickSound(capture) {
   } catch {}
 }
 
-export function effects(root, prefs, move) {
+export function effects(root, prefs, move, dropped = false) {
   if (prefs.sound) clickSound(move.san.includes("x"));
   if (prefs.vibration) root.ownerDocument.defaultView.navigator.vibrate?.(30);
   if (
+    dropped ||
     !prefs.animation ||
     root.ownerDocument.defaultView.matchMedia?.(
       "(prefers-reduced-motion: reduce)",
@@ -72,9 +73,14 @@ export function enableDrag(root, controller) {
     const target = root.ownerDocument
       .elementFromPoint(e.clientX, e.clientY)
       ?.closest("button.cell");
-    controller().selected = +d.el.dataset.index;
-    if (target && target !== d.el) controller().select(+target.dataset.index);
-    else controller().render();
+    const play = controller();
+    if (!play) return;
+    const from = +d.el.dataset.index;
+    if (target && target !== d.el) play.drop(from, +target.dataset.index);
+    else {
+      play.selected = from;
+      play.render();
+    }
   });
   root.addEventListener("pointercancel", () => {
     if (!drag) return;

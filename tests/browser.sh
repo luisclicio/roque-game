@@ -48,7 +48,7 @@ host click '[data-square=e2]'
 host press ArrowUp
 host press Enter
 host wait --text 'Você avançou uma casa'
-for pair in e4d5 b1c3 c1f4 a2h2 d4d7 e1f2 c1e3 e1g1 g6g7; do
+for pair in e4d5 b1c3 c1f4 a2h2 d4d7 e3f3 c1e3 e1g1 g6g7; do
   host click '[data-action^=task-]'
   host click "[data-square=${pair:0:2}]"
   host click "[data-square=${pair:2:2}]"

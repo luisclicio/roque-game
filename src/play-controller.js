@@ -124,7 +124,12 @@ export class PlayController {
       focus?.focus({ preventScroll: true });
     }
     if (moved)
-      effects(this.screen.root, this.screen.records.prefs, game.history.at(-1));
+      effects(
+        this.screen.root,
+        this.screen.records.prefs,
+        game.history.at(-1),
+        this.dropped,
+      );
   }
   receive(packet) {
     this.match.receive(packet);
@@ -143,6 +148,24 @@ export class PlayController {
       this.screen.root.ownerDocument.activeElement.dataset.index,
     );
   }
+  // The piece is already under the pointer, so don't slide it in again.
+  drop(from, to) {
+    this.selected = from;
+    this.dropped = true;
+    this.select(to);
+    this.dropped = false;
+  }
+  // Keep an unfinished game with another person when the session ends.
+  interrupt() {
+    const { game, computer } = this.match;
+    if (computer || game.result || !game.history.length) return false;
+    game.result = { reason: "lost" };
+    this.screen.records.record(
+      this.match,
+      Math.floor((Date.now() - this.started) / 1000),
+    );
+    return true;
+  }
   select(i) {
     if (this.recovering) return;
     this.cursor = i;
@@ -157,7 +180,8 @@ export class PlayController {
       const target = game.moves.find(
         (m) => m.from === this.selected && m.to === i,
       );
-      if (!target && !this.guided) return this.render("Lance inválido.");
+      if (!target && !this.guided && this.selected !== null)
+        return this.render("Lance inválido.");
       if (!target)
         return this.render(
           this.selected === null

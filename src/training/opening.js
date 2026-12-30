@@ -8,7 +8,7 @@ export const opening = [
     goal: "Você joga com as brancas. Avance duas casas com o peão que fica à frente do rei.",
     hint: "O rei tem uma cruz. Mova o peão logo acima dele.",
     retry:
-      "Esse lance é possível. Aqui queremos abrir caminho para o bispo ao lado do rei e ocupar o centro.",
+      "Essa jogada é possível. Aqui queremos abrir caminho para o bispo ao lado do rei e ocupar o centro.",
     success:
       "O peão agora controla duas casas no centro e abriu a diagonal do bispo.",
   },
@@ -20,7 +20,7 @@ export const opening = [
     goal: "As pretas também avançaram o peão do rei. Ataque esse peão com o cavalo da direita.",
     hint: "Conte duas casas para cima e uma para a esquerda a partir do cavalo.",
     retry:
-      "Seu lance é legal, mas o cavalo da direita precisa alcançar o peão preto no próximo salto.",
+      "Essa jogada é permitida, mas o cavalo da direita precisa alcançar o peão preto no próximo salto.",
     success:
       "O cavalo saiu da posição inicial e ameaça capturar o peão preto no centro.",
   },
@@ -43,7 +43,7 @@ export const opening = [
     goal: "As pretas também desenvolveram o bispo. Faça o roque para tirar seu rei do centro.",
     hint: "Mova o rei duas casas para a direita. A torre vai junto.",
     retry:
-      "Esse lance é permitido, mas para fazer o roque você precisa mover o rei duas casas em direção à torre.",
+      "Essa jogada é permitida, mas para fazer o roque você precisa mover o rei duas casas em direção à torre.",
     success:
       "Você ocupou o centro, colocou duas peças em jogo e protegeu o rei. A abertura termina aqui. Em uma partida, as pretas ainda jogariam.",
   },

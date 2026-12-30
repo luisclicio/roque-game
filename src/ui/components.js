@@ -120,6 +120,7 @@ const labels = ["Iniciante", "Casual", "Intermediário", "Avançado"];
 const brand =
   '<b class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span>Roque</b>';
 function result(g, s) {
+  if (g.result.reason === "lost") return "Partida interrompida";
   return !g.result.winner
     ? "Empate"
     : g.result.winner === s
@@ -136,10 +137,11 @@ function clock(seconds) {
     " s"
   );
 }
+const plies = (n) => n + (n === 1 ? " lance" : " lances");
 const translated = (s) =>
   s.replace(/[RNBQK]/g, (c) => ({ R: "T", N: "C", B: "B", Q: "D", K: "R" })[c]);
 function moves(g, index = g.history.length) {
-  if (!g.history.length) return "<p>Nenhuma jogada ainda.</p>";
+  if (!g.history.length) return "<p>Nenhum lance ainda.</p>";
   return (
     '<div class="log">' +
     g.history
@@ -186,6 +188,7 @@ export {
   mainButton,
   labels,
   translated,
+  plies,
   moves,
   player,
   result,

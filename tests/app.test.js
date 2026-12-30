@@ -734,3 +734,54 @@ test("solo keyboard focus survives computer replies and Escape clears selection"
   expect(ui.app.view.live.textContent).toContain("Sua vez");
   ui.app.home();
 });
+
+test("a lost connection archives the unfinished game for review", async () => {
+  const { clients, createPeer } = createPair();
+  const host = mount(base, createPeer);
+  host.action("friends");
+  host.action("create");
+  host.action("host");
+  await tick();
+  const guest = mount(host.find("textarea").value, createPeer);
+  guest.action("accept");
+  await tick();
+  host.action("answer");
+  host.find("textarea").value = guest.find("textarea").value;
+  host.action("connect");
+  await tick();
+  host.move("e2", "e4");
+  clients[0].lost();
+  expect(host.find("h1").textContent).toBe("Conexão perdida");
+  expect(host.app.records.archive).toHaveLength(1);
+  host.action("past0");
+  expect(host.root.textContent).toMatch(/Conexão perdida · Lance 1 de 1/);
+  host.action("back");
+  expect(host.root.textContent).toMatch(/Partida interrompida/);
+  expect(host.root.textContent).toMatch(/1 lance ·/);
+});
+
+test("a dropped piece does not slide again and unguided taps explain themselves", () => {
+  const ui = mount();
+  ui.action("solo");
+  ui.find("#guided").checked = false;
+  ui.action("start");
+  ui.move("e5");
+  expect(ui.find(".feedback").textContent).toBe(
+    "Escolha primeiro uma peça sua.",
+  );
+  let slides = 0;
+  ui.env.SVGElement.prototype.animate = () => slides++;
+  ui.app.play.drop(52, 36);
+  expect(ui.app.play.match.game.history).toHaveLength(1);
+  expect(slides).toBe(0);
+  ui.action("undo");
+  ui.move("e2", "e4");
+  expect(slides).toBe(1);
+});
+
+test("only the check lesson starts with the king in check", async () => {
+  const { course } = await import("../src/training/course.js");
+  expect(course.filter((c) => c.position.inCheck()).map((c) => c.id)).toEqual([
+    "check",
+  ]);
+});

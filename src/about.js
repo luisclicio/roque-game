@@ -19,8 +19,9 @@ export const aboutMarkup = `
       <article>
         <h1>Sobre o Roque</h1>
         <p>
-          Um jogo de xadrez para duas pessoas, sem relógio, anúncios ou
-          cadastro. Os aparelhos trocam as jogadas diretamente.
+          Um jogo de xadrez para aprender, jogar contra o computador ou desafiar
+          alguém. Não tem relógio, anúncios nem cadastro. Nas partidas a dois,
+          os aparelhos trocam os lances diretamente.
         </p>
         <div class="actions">
           <button class="primary" id="share">Compartilhar o jogo</button>

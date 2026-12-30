@@ -51,3 +51,26 @@ test("each difficulty finds a forced mate and scores threefold repetition as a d
     expect(match.game.result?.reason).toBe("repetition");
   }
 });
+
+test("advanced play converts basic endings against a fleeing king", async () => {
+  const { Position } = await import("../src/chess/position.js");
+  const { Game } = await import("../src/chess/game.js");
+  const { Computer } = await import("../src/chess/computer.js");
+  const computer = new Computer({ budget: Infinity, depth: 3 });
+  const center = ({ to }) =>
+    Math.abs(Math.floor(to / 8) - 3.5) + Math.abs((to % 8) - 3.5);
+  for (const piece of ["Q", "R"]) {
+    const board = Array(64).fill(" ");
+    board[60] = "K";
+    board[56] = piece;
+    board[28] = "k";
+    const game = new Game(new Position(board.join(""), "w", ""));
+    while (!game.result)
+      game.play(
+        game.position.side === "w"
+          ? computer.choose(game)
+          : game.moves.toSorted((a, b) => center(a) - center(b))[0],
+      );
+    expect(game.result).toEqual({ reason: "mate", winner: "w" });
+  }
+}, 30000);
